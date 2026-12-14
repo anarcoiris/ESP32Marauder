@@ -205,6 +205,10 @@ h1 small{font-size:0.63rem;color:var(--mut);font-weight:400;display:block}
       <span class="em">&#x1F575;&#xFE0F;</span><span class="lb">Sniff Deauth</span>
       <span class="hi">Detecta ataques de desautenticacion</span>
     </button>
+    <button class="cb orn" onclick="cmd('remoteid scan')">
+      <span class="em">&#x1F6E9;&#xFE0F;</span><span class="lb">RemoteID Scan</span>
+      <span class="hi">Detecta drones y localiza al piloto</span>
+    </button>
     <button class="cb wide" onclick="cmd('channel -s 6')">
       <span class="em">&#x1F4F6;</span><span class="lb">Canal 6 (mas comun)</span>
     </button>
@@ -257,6 +261,8 @@ Tip: usa el boton Guia [?] para el tutorial de inicio.
     <span class="chip" onclick="fill('scanall')">scanall</span>
     <span class="chip" onclick="fill('stopscan')">stopscan</span>
     <span class="chip" onclick="fill('sniffbt')">sniffbt</span>
+    <span class="chip" onclick="fill('remoteid scan')">remoteid</span>
+    <span class="chip" onclick="fill('remoteid list')">rid list</span>
     <span class="chip" onclick="fill('sniffpmkid')">sniffpmkid</span>
     <span class="chip" onclick="fill('channel -s 6')">channel -s 6</span>
     <span class="chip" onclick="fill('list -a')">list -a</span>

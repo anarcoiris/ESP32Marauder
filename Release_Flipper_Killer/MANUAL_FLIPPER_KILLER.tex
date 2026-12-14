@@ -1,0 +1,375 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage[margin=2.1cm,headheight=14pt]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage[colorlinks=true,linkcolor=fkblue,urlcolor=fkcyan,citecolor=fkblue]{hyperref}
+
+% Paleta corporativa / tecnica Flipper Killer
+\definecolor{fkdark}{HTML}{0A1628}
+\definecolor{fkblue}{HTML}{0055FF}
+\definecolor{fkcyan}{HTML}{0099CC}
+\definecolor{fkbg}{HTML}{F4F7FB}
+\definecolor{fkwarn}{HTML}{C62828}
+\definecolor{fkwarnbg}{HTML}{FFF3F3}
+\definecolor{fktip}{HTML}{00796B}
+\definecolor{fktipbg}{HTML}{F0FAF8}
+\definecolor{fkcodebg}{HTML}{0F1923}
+\definecolor{fkcodetxt}{HTML}{D0E8FF}
+
+% Cabecera y pie de pagina
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray}\textbf{Flipper Killer MK II (V8.2 Edge)} --- Manual Divulgativo}
+\fancyhead[R]{\small\color{gray}ESP32Marauder · DevSecOps Lab}
+\fancyfoot[C]{\small\color{gray}Uso exclusivamente educativo y en entornos autorizados · Página \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% Cajas destacadas
+\newtcolorbox{ethicbox}[1][Compromiso Ético, Educativo y Legal]{
+  colback=fkwarnbg, colframe=fkwarn, fonttitle=\bfseries,
+  title=#1, sharp corners=south, boxrule=0.8pt, arc=4pt
+}
+\newtcolorbox{techbox}[1][Nota Técnica]{
+  colback=fkbg, colframe=fkblue, fonttitle=\bfseries,
+  title=#1, sharp corners=south, boxrule=0.8pt, arc=4pt
+}
+\newtcolorbox{tipbox}[1][Consejo Práctico]{
+  colback=fktipbg, colframe=fktip, fonttitle=\bfseries,
+  title=#1, sharp corners=south, boxrule=0.8pt, arc=4pt
+}
+
+% Estilo de bloques de codigo/comandos
+\lstset{
+  backgroundcolor=\color{fkcodebg},
+  basicstyle=\ttfamily\footnotesize\color{fkcodetxt},
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{fkblue},
+  framesep=6pt,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  showstringspaces=false
+}
+
+\begin{document}
+
+% ==================== PORTADA ====================
+\begin{titlepage}
+\centering
+\vspace*{0.6cm}
+{\color{fkblue}\rule{\linewidth}{2pt}}\\[0.4cm]
+{\Huge\bfseries\color{fkdark} Flipper Killer MK II (V8.2 Edge)}\\[0.25cm]
+{\Large\color{fkcyan} Manual Divulgativo, Arquitectura Hardware y Guía de Laboratorio DevSecOps}\\[0.25cm]
+{\small\color{gray} Firmware personalizado sobre \texttt{ESP32Marauder} · Módulo \texttt{ESP32-S3-WROOM-1U-N8R8}}\\
+{\color{fkblue}\rule{\linewidth}{1pt}}
+
+\vspace{0.6cm}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth]{images/render_v8_2_iso.png}
+\end{figure}
+
+\vspace{0.3cm}
+\begin{ethicbox}[Aviso Legal y Finalidad Exclusivamente Educativa]
+Este manual ha sido redactado con fines \textbf{100\% divulgativos, académicos y de formación en ciberseguridad y DevSecOps}. Todas las prácticas descritas deben realizarse \textbf{únicamente sobre redes, equipos y entornos de laboratorio propios}, o sobre infraestructuras donde cuentes con \textbf{autorización expresa y por escrito del propietario}. El análisis de espectro y protocolos sirve para comprender cómo funcionan las comunicaciones inalámbricas y aprender a protegerlas.
+\end{ethicbox}
+
+\vfill
+{\small\color{gray} Revisión Hardware: \texttt{V8.2 Edge Standalone} · Compilación Firmware: \texttt{Release\_Flipper\_Killer}}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ==================== SECCION 1 ====================
+\section{¿Qué es la Flipper Killer MK II y qué problema resuelve?}
+
+Cuando alguien empieza a formarse en seguridad inalámbrica (Wi-Fi, Bluetooth Low Energy y radiofrecuencia), suele encontrarse con una limitación práctica: muchas placas de expansión solo funcionan cuando están conectadas físicamente al Flipper Zero, mientras que otras placas genéricas carecen de protecciones eléctricas si se conectan a la vez al ordenador y al Flipper.
+
+La \textbf{Flipper Killer MK II (\texttt{V8.2 Edge Standalone})} resuelve ese problema en una única PCB compacta de $67.00 \times 47.00\text{ mm}$:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Acoplamiento nativo al Flipper Zero (\texttt{J2}):} encaja directamente en el header GPIO superior de 18 pines, con el hueco central exacto de $17.78\text{ mm}$ entre el Pin 8 y el Pin 9 y situado a $2.30\text{ mm}$ del borde inferior para quedar enrasada.
+  \item \textbf{Modo autónomo (\emph{Standalone}) vía \texttt{MobileAP}:} conectada simplemente a un cargador USB-C o \emph{powerbank}, basta mantener pulsado el botón \texttt{SW2 (BOOT)} durante más de $1.2\text{ s}$ para levantar la red Wi-Fi \texttt{FlipperKiller-AP} y controlarla desde el navegador del móvil en \texttt{http://192.168.4.1}.
+  \item \textbf{Consola simultánea \texttt{DualSerial}:} permite trabajar desde el PC por USB-C mientras replica toda la salida hacia el Flipper Zero y hacia la consola web.
+  \item \textbf{Seguridad eléctrica \emph{Dual OR-ing}:} puedes conectar el cable USB-C al PC \emph{al mismo tiempo} que la placa está pinchada en el Flipper Zero sin riesgo de retornos de tensión.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.48\textwidth]{images/render_v8_2_top.png}\hfill
+  \includegraphics[width=0.48\textwidth]{images/render_v8_2_bottom.png}
+  \caption{Vista superior (\texttt{F.Cu}) e inferior (\texttt{B.Cu}) de la PCB \texttt{Flipper Killer MK II V8.2 Edge}.}
+\end{figure}
+
+% ==================== SECCION 2 ====================
+\section{Arquitectura Hardware (Explicada Paso a Paso)}
+
+\subsection{El Cerebro: \texttt{ESP32-S3-WROOM-1U-N8R8}}
+La placa integra un módulo \texttt{ESP32-S3-WROOM-1U-N8R8} con \textbf{8 MB de memoria Flash}, \textbf{8 MB de PSRAM Octal} y conector \texttt{U.FL} para antena externa de $2.4\text{ GHz}$.
+
+\begin{techbox}[Restricción crítica de silicio (\texttt{N8R8})]
+En los módulos \texttt{N8R8}, la memoria PSRAM Octal utiliza internamente los pines \textbf{\texttt{GPIO35}, \texttt{GPIO36} y \texttt{GPIO37}}. En la PCB \texttt{V8.2 Edge}, esos tres pads se mantienen estrictamente desconectados (\texttt{NC}), evitando conflictos al compilar con \texttt{OPI PSRAM}.
+\end{techbox}
+
+\subsection{Sistema de Alimentación Dual OR-ing (\texttt{BAT54C})}
+En lugar de usar interruptores mecánicos que el usuario podría olvidar cambiar, la \texttt{V8.2} emplea \textbf{dos diodos Schottky dobles de cátodo común (\texttt{BAT54C})}:
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=1.0cm and 1.3cm,
+  box/.style={draw=fkblue, fill=fkbg, rounded corners=4pt, align=center, font=\footnotesize, minimum height=0.95cm, inner sep=5pt},
+  diode/.style={draw=fkcyan, fill=white, rounded corners=3pt, align=center, font=\scriptsize\bfseries, inner sep=4pt},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, color=fkdark}
+]
+  \node[box] (usb) {\textbf{J1: USB-C (5.0 V)}\\ \texttt{PWR\_5V\_USB}};
+  \node[box, below=0.8cm of usb] (flip5) {\textbf{J2 Pin 1: Flipper (5 V)}\\ \texttt{PWR\_5V\_FLIPPER\_IN}};
+  \node[diode, right=1.1cm of $(usb)!0.5!(flip5)$] (d1) {\textbf{D1 (BAT54C)}\\ OR-ing 5V};
+  \node[box, right=1.0cm of d1] (ldo) {\textbf{U1: AMS1117-3.3}\\ Regulador 800 mA};
+  \node[box, right=1.0cm of ldo] (esp) {\textbf{U2: ESP32-S3}\\ + MicroSD (\texttt{3.3 V})};
+
+  \node[diode, below=0.9cm of ldo] (d2) {\textbf{D2 (BAT54C)}\\ OR-ing 3.3V};
+  \node[box, left=1.0cm of d2] (flip3) {\textbf{J2 Pin 9: Flipper (3.3 V)}\\ \texttt{PWR\_3V3\_FLIPPER}};
+  \node[box, right=1.0cm of d2] (rf) {\textbf{Zócalos RF (\texttt{\textasciitilde3.05--3.3 V})}\\ \texttt{CC1101} + \texttt{nRF24L01+}};
+
+  \draw[arr] (usb.east) -- (d1.north west);
+  \draw[arr] (flip5.east) -- (d1.south west);
+  \draw[arr] (d1) -- node[above,font=\scriptsize]{\texttt{VSYS}} (ldo);
+  \draw[arr] (ldo) -- node[above,font=\scriptsize]{\texttt{3V3\_ESP}} (esp);
+  \draw[arr] (esp.south) |- (d2.north east);
+  \draw[arr] (flip3.east) -- (d2.west);
+  \draw[arr] (d2.east) -- (rf.west);
+\end{tikzpicture}
+\caption{Esquema lógico de alimentación segura \emph{Dual OR-ing} mediante diodos Schottky \texttt{BAT54C}.}
+\end{figure}
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Modo Standalone (solo USB-C \texttt{J1}):} \texttt{D1} alimenta el regulador \texttt{AMS1117-3.3} y \texttt{D2} suministra energía a la sección RF, bloqueando cualquier retorno hacia los pines expuestos de \texttt{J2}.
+  \item \textbf{Modo Dual (Flipper \texttt{J2} + USB-C \texttt{J1}):} ambos diodos impiden que una fuente empuje corriente hacia la otra, protegiendo tanto al Flipper Zero como al puerto USB del ordenador.
+\end{itemize}
+
+\subsection{Mapa Completo de Pines (\texttt{ESP32-S3})}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{l c l X}
+\toprule
+\textbf{Subsistema} & \textbf{GPIO} & \textbf{Red en PCB} & \textbf{Función y protección} \\
+\midrule
+USB-C Nativo (\texttt{J1}) & \texttt{19 / 20} & \texttt{USB\_ESP\_DN / DP} & Consola serie PC y flasheo directo sin chip UART externo \\
+UART Flipper (\texttt{J2}) & \texttt{43 / 44} & \texttt{TX0 / RX0} & Puente serie hacia Flipper Zero (\texttt{115200} baudios) \\
+Bus SPI Compartido & \texttt{11 / 12 / 13} & \texttt{MOSI / SCK / MISO} & Compartido entre microSD y zócalos RF (aislamiento \texttt{330 $\Omega$}) \\
+MicroSD (\texttt{J\_SD1}) & \texttt{10} & \texttt{SD\_SPI\_CS} & Chip Select dedicado (\texttt{HAS\_SEPARATE\_SD}, pull-up \texttt{10 k$\Omega$}) \\
+Botón \texttt{SW2 (BOOT)} & \texttt{0} & \texttt{BOOT\_ESP\_IO0} & Pulsación $>1.2\text{ s}$ alterna \texttt{MobileAP}; junto a \texttt{SW1} entra en bootloader \\
+Botón \texttt{SW1 (RESET)} & \texttt{EN} & \texttt{EN\_ESP\_RESET} & Reinicio hardware del ESP32-S3 \\
+LED de Estado (\texttt{LED1}) & \texttt{4} & \texttt{LED\_STATUS\_IO4} & LED verde (\texttt{ACT\_LED\_PIN}): 3 parpadeos rápidos al arrancar \\
+Sub-GHz \texttt{CC1101} & \texttt{1, 2, 38} & \texttt{CSN, GDO0, GDO2} & Rutado en PCB \texttt{V8.2} para uso desde Flipper o firmware futuro \\
+2.4 GHz \texttt{nRF24L01+} & \texttt{48, 47, 21} & \texttt{CSN, CE, IRQ} & Rutado en PCB \texttt{V8.2} para uso desde Flipper o firmware futuro \\
+\bottomrule
+\end{tabularx}
+\caption{Asignación de pines verificada para \texttt{Flipper Killer MK II V8.2 Edge}.}
+\end{table}
+
+% ==================== SECCION 3 ====================
+\section{Arquitectura Software: \texttt{DualSerial} y \texttt{MobileAP}}
+
+En un firmware convencional, el puerto serie apunta a una única interfaz. En esta modificación de \texttt{ESP32Marauder}, la clase \texttt{DualSerial} unifica la entrada y salida de datos:
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.9cm and 1.4cm,
+  blk/.style={draw=fkblue, fill=fkbg, rounded corners=4pt, align=center, font=\footnotesize, inner sep=6pt, minimum width=3.0cm},
+  core/.style={draw=fkdark, fill=fkdark, text=white, rounded corners=5pt, align=center, font=\footnotesize\bfseries, inner sep=8pt, minimum width=3.4cm},
+  arr/.style={{Stealth[length=2mm]}-{Stealth[length=2mm]}, thick, color=fkcyan}
+]
+  \node[core] (cli) {\texttt{DualSerial} + CLI\\ \texttt{ESP32Marauder}};
+  \node[blk, left=1.4cm of cli] (usb) {\textbf{PC (USB-C)}\\ \texttt{HWCDCSerial} (115200)};
+  \node[blk, right=1.4cm of cli] (uart) {\textbf{Flipper Zero (J2)}\\ \texttt{Serial0} GPIO 43/44};
+  \node[blk, below=1.0cm of cli] (web) {\textbf{MobileAP (\texttt{192.168.4.1})}\\ Buffer circular 4 KB + \texttt{/api/cmd}};
+
+  \draw[arr] (usb) -- (cli);
+  \draw[arr] (cli) -- (uart);
+  \draw[arr] (cli) -- (web);
+\end{tikzpicture}
+\caption{Flujo bidireccional simultáneo entre USB-C, UART del Flipper Zero y la WebUI \texttt{MobileAP}.}
+\end{figure}
+
+% ==================== SECCION 4 ====================
+\section{Guía Sencilla de Flasheo e Instalación del Firmware}
+
+Existen dos formas de grabar o actualizar el firmware de tu placa: mediante el \textbf{instalador web oficial de JustCallMeKoko} (sin instalar Python ni herramientas de consola) o mediante \textbf{\texttt{esptool}} para cargar la compilación exacta de \texttt{Release\_Flipper\_Killer}.
+
+\subsection{Paso previo universal: Modo Bootloader (\texttt{SW2} + \texttt{SW1})}
+Si tu ordenador no detecta la placa o el flasheo se queda esperando conexión:
+\begin{enumerate}[leftmargin=1.5em]
+  \item Conecta la placa al PC con un \textbf{cable USB-C de datos} (evita cables solo de carga).
+  \item Mantén pulsado el botón \textbf{\texttt{SW2 (BOOT)}}.
+  \item Sin soltar \texttt{SW2}, pulsa y suelta el botón \textbf{\texttt{SW1 (RESET)}}.
+  \item Suelta \textbf{\texttt{SW2 (BOOT)}}. La placa queda lista para recibir el firmware.
+\end{enumerate}
+
+\subsection{Método 1: Instalador Web (\texttt{JustCallMeKoko MarauderInstaller})}
+El portal web \href{https://justcallmekoko.github.io/MarauderInstaller/}{\texttt{https://justcallmekoko.github.io/MarauderInstaller/}} utiliza la tecnología \textbf{WebSerial} de \textbf{Google Chrome} o \textbf{Microsoft Edge} (Firefox y Safari no soportan WebSerial) para flashear tu placa sin necesidad de instalar Python ni herramientas de consola.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{images/marauder_installer.png}
+  \caption{Pantalla inicial del asistente \texttt{MarauderInstaller} con las opciones \emph{Catalog firmware} y \emph{Custom application .bin}.}
+\end{figure}
+
+\begin{enumerate}[leftmargin=1.5em]
+  \item Abre Chrome o Edge y entra en \url{https://justcallmekoko.github.io/MarauderInstaller/}.
+  \item En \textbf{\emph{Choose a firmware source}}, elige \textbf{\emph{Custom application .bin}} (para cargar el binario optimizado de tu placa) y pulsa \textbf{\emph{Continue}}.
+  \item En el paso \textbf{\texttt{1. FIRMWARE}}, selecciona el chip \textbf{\texttt{ESP32-S3}}, el perfil de particiones \textbf{\texttt{min\_spiffs}} (Flash 4 MB) y carga el archivo \texttt{Release\_Flipper\_Killer/esp32\_marauder.ino.bin}.
+  \item En el paso \textbf{\texttt{2. INSTALL}}, conecta tu placa por USB-C (en modo Bootloader si no responde automáticamente: \texttt{SW2 BOOT} + \texttt{SW1 RESET}), pulsa \textbf{\emph{Install / Connect}} y elige el puerto serie (\texttt{COMx} en Windows o \texttt{/dev/ttyACMx} en Linux/macOS).
+  \item Espera a que el asistente complete los pasos (\texttt{3. DATA} y \texttt{4. REVIEW}) hasta el \textbf{100\%} y pulsa \textbf{\texttt{SW1 (RESET)}} para arrancar.
+\end{enumerate}
+
+\begin{techbox}[¿Cuándo usar \emph{Catalog firmware} vs \emph{Custom application .bin}?]
+La opción \textbf{\emph{Catalog firmware}} de \texttt{MarauderInstaller} instala compilaciones oficiales genéricas. Para conservar las funciones exclusivas de tu PCB ---como \textbf{\texttt{DualSerial}}, \textbf{\texttt{MobileAP}} en \texttt{192.168.4.1}, el mapeo de microSD en \texttt{GPIO 10--13} y el LED en \texttt{GPIO 4}--- utiliza siempre \textbf{\emph{Custom application .bin}} con \texttt{Release\_Flipper\_Killer/esp32\_marauder.ino.bin}.
+\end{techbox}
+
+\subsection{Método 2: Flasheo de la imagen personalizada \texttt{Release\_Flipper\_Killer}}
+Con Python y \texttt{esptool} (\texttt{pip install esptool}), ejecuta un único comando desde la carpeta del repositorio sustituyendo \texttt{COMx} por tu puerto:
+
+\begin{lstlisting}
+esptool --chip esp32s3 --port COMx --baud 921600 --before default_reset --after hard_reset write_flash -z --flash-mode dio --flash-freq 80m --flash-size 4MB 0x0 Release_Flipper_Killer/esp32_marauder.ino.merged.bin
+\end{lstlisting}
+
+Si prefieres grabar las particiones individuales definidas en \texttt{flash\_args}:
+
+\begin{lstlisting}
+esptool --chip esp32s3 --port COMx --baud 921600 --before default_reset --after hard_reset write_flash -z --flash-mode dio --flash-freq 80m --flash-size 4MB 0x0 Release_Flipper_Killer/esp32_marauder.ino.bootloader.bin 0x8000 Release_Flipper_Killer/esp32_marauder.ino.partitions.bin 0xe000 Release_Flipper_Killer/boot_app0.bin 0x10000 Release_Flipper_Killer/esp32_marauder.ino.bin
+\end{lstlisting}
+
+\begin{tipbox}[Confirmación visual de arranque]
+Tras reiniciar, el LED verde \texttt{LED1 (GPIO 4)} parpadeará \textbf{3 veces rápidas} (80 ms). Esto confirma que el firmware \texttt{Flipper Killer S3} ha arrancado correctamente.
+\end{tipbox}
+
+% ==================== SECCION 5 ====================
+\section{Los Tres Modos de Operación}
+
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Modo Standalone con el Móvil (\texttt{MobileAP}):} alimenta la placa por USB-C y mantén pulsado \texttt{SW2 (BOOT)} durante más de $1.2\text{ s}$ (o ejecuta \texttt{mobileap on}). Conéctate a la red Wi-Fi \textbf{\texttt{FlipperKiller-AP}} (contraseña: \textbf{\texttt{flipperkiller}}) y abre \textbf{\texttt{http://192.168.4.1}}. Para apagarlo, vuelve a mantener \texttt{SW2} $>1.2\text{ s}$ o ejecuta \texttt{mobileap off}.
+  \item \textbf{Modo Flipper Zero (\texttt{UART}):} acopla la placa en el header GPIO \texttt{J2} del Flipper Zero y abre la aplicación \emph{ESP32 WiFi Marauder} en \emph{Apps $\rightarrow$ GPIO}.
+  \item \textbf{Modo Consola PC (\texttt{USB-C}):} conecta la placa al ordenador y abre un terminal serie (PuTTY, Arduino Serial Monitor, \texttt{screen}) a \textbf{\texttt{115200} baudios}.
+\end{enumerate}
+
+\subsection{Recorrido Visual por la Interfaz \texttt{MobileAP} (\texttt{192.168.4.1})}
+Al conectarte desde tu teléfono a la red \texttt{FlipperKiller-AP}, la interfaz web te recibe con una guía rápida integrada y cuatro pestañas de trabajo acompañadas de una consola en vivo en la parte inferior:
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.31\textwidth]{images/mobile_ui_tut.png}\hfill
+  \includegraphics[width=0.31\textwidth]{images/mobile_ui_wifi.png}\hfill
+  \includegraphics[width=0.31\textwidth]{images/mobile_ui_ble.png}
+  \caption{De izquierda a derecha: asistente inicial de bienvenida, pestaña \textbf{WiFi} y pestaña \textbf{BLE} en \texttt{MobileAP}.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.35\textwidth]{images/mobile_ui_cap.png}\hspace{1.0cm}
+  \includegraphics[width=0.35\textwidth]{images/mobile_ui_sys.png}
+  \caption{Pestaña \textbf{Captura} (análisis \texttt{.pcap} y monitorización WIDS) y pestaña \textbf{Sistema} en \texttt{MobileAP}.}
+\end{figure}
+
+% ==================== SECCION 6 ====================
+\section{Talleres Educativos de Laboratorio (DevSecOps)}
+
+Antes de empezar, prepara tu laboratorio propio: utiliza \textbf{tu propio router de pruebas} (o el punto de acceso de un segundo dispositivo tuyo) e inserta una tarjeta \textbf{microSD formateada en FAT32} antes de encender la placa.
+
+\subsection{Taller 1: Inventario Wi-Fi, Canales y Cifrado}
+\textbf{Objetivo:} comprender cómo anuncian su presencia los puntos de acceso y auditar la configuración básica de tu red de pruebas.
+\begin{lstlisting}
+scanap
+# Espera 10-15 segundos y deten el escaneo:
+stopscan
+list -a
+\end{lstlisting}
+\textbf{Qué analizar:} verifica que tu router de pruebas opera en un canal sin solapamiento (\texttt{1}, \texttt{6} u \texttt{11} en $2.4\text{ GHz}$), observa la intensidad de señal (RSSI) y confirma que el cifrado activo sea WPA2-AES o WPA3.
+
+\subsection{Taller 2: Estaciones y \emph{Probe Requests}}
+\textbf{Objetivo:} observar cómo los dispositivos cliente buscan redes y por qué es importante la aleatorización de direcciones MAC.
+\begin{lstlisting}
+channel -s 6
+sniffbeacon
+# O para descubrir estaciones asociadas en ese canal:
+scansta
+stopscan
+\end{lstlisting}
+
+\subsection{Taller 3: Monitorización Defensiva WIDS (\texttt{sniffdeauth})}
+\textbf{Objetivo:} entender cómo detecta un sistema WIDS/WIPS las tramas de desautenticación anómalas y por qué debe habilitarse \textbf{802.11w (PMF --- Protected Management Frames)}.
+\begin{lstlisting}
+channel -s 6
+sniffdeauth
+# Observa la consola mientras reconectas tu propio dispositivo de pruebas
+stopscan
+\end{lstlisting}
+
+\subsection{Taller 4: Captura \texttt{.pcap} en microSD y Análisis en Wireshark}
+\textbf{Objetivo:} inspeccionar tramas 802.11 reales para consolidar el conocimiento de protocolos.
+\begin{lstlisting}
+channel -s 6
+sniffraw
+# Deja capturar unos segundos y cierra siempre el archivo con stopscan:
+stopscan
+\end{lstlisting}
+Extrae la microSD, abre el archivo \texttt{.pcap} en \textbf{Wireshark} y prueba estos filtros educativos:
+\begin{itemize}[leftmargin=1.5em]
+  \item \texttt{wlan.fc.type\_subtype == 0x08}: tramas \emph{Beacon} de tu router.
+  \item \texttt{wlan.fc.type\_subtype == 0x04}: tramas \emph{Probe Request}.
+  \item \texttt{eapol}: intercambio de autenticación WPA2 (\emph{4-way handshake}) sin exponer la clave en claro.
+\end{itemize}
+
+\subsection{Taller 5: Inventario Pasivo BLE (IoT Propio)}
+\textbf{Objetivo:} identificar qué dispositivos Bluetooth Low Energy propios emiten anuncios (\emph{advertising}) en claro y cuáles rotan su dirección para proteger la privacidad.
+\begin{lstlisting}
+sniffbt
+stopscan
+list -b
+\end{lstlisting}
+
+% ==================== SECCION 7 ====================
+\section{Buenas Prácticas y Solución de Problemas}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{l X X}
+\toprule
+\textbf{Síntoma} & \textbf{Causa probable} & \textbf{Solución} \\
+\midrule
+El PC no detecta el puerto COM & Cable solo de carga o falta modo bootloader & Usa cable USB-C de datos; mantén \texttt{SW2 (BOOT)} + pulsa \texttt{SW1 (RESET)}. \\
+\texttt{SW2} no activa \texttt{MobileAP} & Pulsación demasiado corta & Mantén pulsado \texttt{SW2} más de \textbf{1.2 segundos}. \\
+\texttt{Failed to mount SD Card} & Tarjeta sin formato FAT32 o insertada en caliente & Formatea en \textbf{FAT32} e insértala \textbf{antes} de encender la placa. \\
+\texttt{192.168.4.1} no carga en el móvil & Datos móviles activos sin salida a Internet & Desactiva temporalmente datos móviles tras unirte a \texttt{FlipperKiller-AP}. \\
+Sin respuesta en Flipper Zero & Mala alineación en \texttt{J2} & Verifica el encaje completo de \texttt{J2} y velocidad a \texttt{115200} baudios. \\
+\bottomrule
+\end{tabularx}
+\caption{Guía rápida de diagnóstico ante incidencias comunes.}
+\end{table}
+
+\begin{tipbox}[Regla de oro]
+Ejecuta siempre \texttt{stopscan} antes de cambiar de modo, apagar \texttt{MobileAP} o extraer la tarjeta microSD. Así evitarás saturar la radio Wi-Fi o corromper archivos \texttt{.pcap}.
+\end{tipbox}
+
+\end{document}

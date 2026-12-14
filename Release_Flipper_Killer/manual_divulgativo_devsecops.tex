@@ -1,0 +1,1878 @@
+\documentclass[11pt,a4paper,oneside]{book}
+
+% ---------- Codificación e idioma ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+% Nota: el paquete babel con soporte de idioma español (spanish.ldf) no está
+% disponible en este entorno de compilación, por lo que se omite \usepackage{babel}.
+% Esto solo afecta a la silabación automática y a algunos nombres de entorno
+% (p. ej. "Chapter" en vez de "Capítulo"), que se fijan manualmente a continuación.
+\renewcommand{\contentsname}{Índice}
+\renewcommand{\chaptername}{Capítulo}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabla}
+
+% ---------- Geometría y maquetación ----------
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+% ---------- Color y cajas ----------
+\usepackage[dvipsnames]{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+
+\definecolor{azulprincipal}{RGB}{21,67,138}
+\definecolor{azulclaro}{RGB}{235,242,250}
+\definecolor{rojoaviso}{RGB}{178,34,34}
+\definecolor{rojoclaro}{RGB}{253,235,235}
+\definecolor{verdenota}{RGB}{46,125,50}
+\definecolor{verdeclaro}{RGB}{232,245,233}
+\definecolor{grisclaro}{RGB}{245,245,245}
+\definecolor{grisoscuro}{RGB}{90,90,90}
+
+% ---------- Tipografía de capítulos y secciones ----------
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\color{azulprincipal}}
+  {\Large\MakeUppercase{\chaptertitlename} \thechapter}
+  {10pt}
+  {\Huge}
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{azulprincipal}}
+  {\thesection}{1em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{azulprincipal!80!black}}
+  {\thesubsection}{1em}{}
+
+% ---------- Encabezados y pies de página ----------
+\pagestyle{fancy}
+\setlength{\headheight}{14pt}
+\fancyhf{}
+\fancyhead[LE,RO]{\thepage}
+\fancyhead[RE]{\small\textit{Manual Divulgativo --- DevSecOps Lab}}
+\fancyhead[LO]{\small\textit{\leftmark}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---------- Código fuente ----------
+\usepackage{listings}
+\lstdefinestyle{consola}{
+  backgroundcolor=\color{grisclaro},
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{grisoscuro},
+  framesep=6pt,
+  xleftmargin=6pt,
+  xrightmargin=6pt,
+  showstringspaces=false,
+  columns=flexible
+}
+\lstset{style=consola}
+% Soporte de caracteres acentuados dentro de bloques de código (por si algún
+% comentario de ejemplo incluye tildes o la letra ñ).
+\lstset{
+  literate=%
+    {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+    {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+    {ñ}{{\~n}}1 {Ñ}{{\~N}}1
+}
+
+% ---------- Cajas temáticas reutilizables ----------
+% Caja de AVISO (legal / seguridad / ética)
+\newtcolorbox{avisobox}[1][Aviso]{
+  colback=rojoclaro, colframe=rojoaviso, coltitle=white,
+  fonttitle=\bfseries, title={#1}, arc=2mm, boxrule=1pt,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+% Caja de NOTA técnica / aclaración
+\newtcolorbox{notabox}[1][Nota técnica]{
+  colback=azulclaro, colframe=azulprincipal, coltitle=white,
+  fonttitle=\bfseries, title={#1}, arc=2mm, boxrule=1pt,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+% Caja de BUENA PRÁCTICA / consejo
+\newtcolorbox{consejobox}[1][Buena práctica]{
+  colback=verdeclaro, colframe=verdenota, coltitle=white,
+  fonttitle=\bfseries, title={#1}, arc=2mm, boxrule=1pt,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+% Caja de DEFINICIÓN (glosario in-line para principiantes)
+\newtcolorbox{definicionbox}[1][Definición]{
+  colback=white, colframe=grisoscuro, coltitle=white, colbacktitle=grisoscuro,
+  fonttitle=\bfseries, title={#1}, arc=1mm, boxrule=0.8pt,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+
+% ---------- Otros paquetes útiles ----------
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=azulprincipal,
+  urlcolor=azulprincipal,
+  citecolor=azulprincipal,
+  pdftitle={Manual Divulgativo: Arquitectura Hardware y Laboratorio DevSecOps},
+  pdfauthor={Manual Educativo},
+}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{amssymb}
+
+% Espaciado entre párrafos de listas más cómodo para lectura
+\setlist{itemsep=2pt, topsep=4pt}
+
+\begin{document}
+
+% ======================================================
+% PORTADA
+% ======================================================
+\begin{titlepage}
+\centering
+\vspace*{0.5cm}
+
+{\Huge\bfseries\color{azulprincipal} Flipper Killer MK II (V8.2 Edge)}\\[0.35cm]
+{\Large\bfseries Hardware Complementario para Flipper Zero basado en ESP32-S3}\\[0.5cm]
+
+{\large Manual Divulgativo de Electrónica, Redes Inalámbricas\\
+y Laboratorio de Ciberseguridad DevSecOps}\\[0.6cm]
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.72\textwidth]{images/render_v8_2_iso.png}
+\end{figure}
+
+\rule{0.6\textwidth}{0.5pt}\\[0.3cm]
+{\normalsize Firmware personalizado sobre \texttt{ESP32Marauder} · Compilación: \texttt{Release\_Flipper\_Killer}}\\
+{\normalsize Módulo: \texttt{ESP32-S3-WROOM-1U-N8R8} · Dimensiones PCB: $67{,}00 \times 47{,}00$\,mm}\\
+\rule{0.6\textwidth}{0.5pt}\\[0.6cm]
+
+\begin{avisobox}[Aviso legal y finalidad exclusivamente educativa]
+Este manual tiene fines \textbf{exclusivamente divulgativos, académicos y de formación}
+en electrónica, redes inalámbricas y ciberseguridad (DevSecOps). Todas las prácticas
+descritas deben realizarse \textbf{únicamente sobre redes, equipos y entornos de
+laboratorio propios}, o sobre infraestructuras para las que se cuente con
+\textbf{autorización expresa y por escrito} del propietario.
+
+Interceptar, analizar o interferir comunicaciones ajenas sin autorización puede
+constituir un delito en la gran mayoría de jurisdicciones (por ejemplo, en España,
+bajo la Ley Orgánica 10/1995 del Código Penal, artículos relativos al descubrimiento
+y revelación de secretos, y la Ley 9/2014 General de Telecomunicaciones). El objetivo
+de este documento es que el lector entienda \textbf{cómo funcionan} estas tecnologías
+para poder \textbf{protegerlas y auditarlas de forma responsable}, nunca para vulnerar
+sistemas de terceros.
+\end{avisobox}
+
+\vfill
+{\small Nivel: Iniciación --- No se requieren conocimientos previos de electrónica o redes\\
+Revisión del documento: edición divulgativa ampliada}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+\chapter{Fundamentos de electrónica y microcontroladores}
+
+Antes de hablar de ninguna placa en concreto, conviene entender el vocabulario básico
+que usaremos durante todo el manual. Esta sección está pensada para alguien que
+\textbf{nunca ha tocado un circuito electrónico}, así que iremos despacio y con
+analogías cotidianas antes de introducir cada término técnico.
+
+\section{¿Qué es un microcontrolador?}
+
+Imagina un ordenador de propósito general, como un portátil: tiene un procesador,
+memoria RAM, almacenamiento (disco duro o SSD), y una enorme cantidad de periféricos
+(pantalla, teclado, tarjeta de red, etc.), todo ello en piezas separadas conectadas
+entre sí.
+
+\begin{definicionbox}[Microcontrolador (MCU)]
+Un \textbf{microcontrolador} es básicamente ``un ordenador muy pequeño en un solo
+chip''. Integra en una única pastilla de silicio el procesador, algo de memoria y
+varios periféricos de entrada/salida. No está pensado para ejecutar un sistema
+operativo completo como Windows o Linux de escritorio, sino para ejecutar
+\textbf{un único programa, de forma muy eficiente}, controlando sensores, motores,
+pantallas pequeñas, radios inalámbricas, etc.
+\end{definicionbox}
+
+Los microcontroladores están en casi todos los aparatos electrónicos que usamos:
+el mando de la televisión, el microondas, el router de casa, una bombilla
+``inteligente'', o el propio Flipper Zero. La placa que estudiaremos en este manual
+usa un microcontrolador de la familia \textbf{ESP32}, fabricada por la empresa
+Espressif, muy popular en proyectos de electrónica porque integra conectividad
+Wi-Fi y Bluetooth de serie, a un coste muy bajo.
+
+\section{Los tres tipos de memoria que vamos a mencionar}
+
+Uno de los puntos que más confunde a quien empieza es la diferencia entre los
+distintos tipos de memoria de un microcontrolador. Vamos a compararlos con un
+escritorio de trabajo:
+
+\begin{itemize}
+  \item \textbf{Memoria Flash}: es como el cajón donde guardas tus documentos
+  cuando te vas a casa. El contenido \textbf{persiste aunque se apague la
+  corriente}. Aquí es donde se almacena el programa (el \emph{firmware}) que el
+  microcontrolador ejecutará cada vez que se encienda.
+  \item \textbf{Memoria RAM}: es la superficie del escritorio donde tienes los
+  papeles mientras trabajas. Es muy rápida de leer y escribir, pero su contenido
+  \textbf{se borra al apagar} el dispositivo. Aquí se guardan las variables y
+  datos que el programa necesita mientras se ejecuta.
+  \item \textbf{PSRAM (Pseudo-Static RAM)}: es un tipo especial de memoria RAM
+  \emph{externa} que se añade cuando la RAM interna del chip se queda corta.
+  Funciona igual que la RAM normal (volátil, rápida), pero vive en un chip físico
+  aparte, conectado al microcontrolador mediante pines dedicados de alta velocidad.
+  Se usa cuando el programa necesita manejar muchos datos a la vez, como buffers
+  de red grandes o pantallas de alta resolución.
+\end{itemize}
+
+\begin{notabox}
+Cuando en la ficha técnica de un módulo ves algo como ``8\,MB Flash + 8\,MB PSRAM'',
+significa que el chip puede guardar un programa de hasta 8 megabytes de forma
+permanente, y además dispone de 8 megabytes adicionales de memoria de trabajo
+rápida para cuando el programa se está ejecutando.
+\end{notabox}
+
+\section{GPIO: los ``pines'' de entrada y salida}
+
+\begin{definicionbox}[GPIO]
+\textbf{GPIO} son las siglas de \emph{General Purpose Input/Output}
+(entrada/salida de propósito general). Son los pequeños contactos metálicos
+(``pines'') que sobresalen del microcontrolador y que se pueden programar para
+leer una señal eléctrica (entrada) o para generar una (salida).
+\end{definicionbox}
+
+Por ejemplo, un GPIO puede configurarse para:
+\begin{itemize}
+  \item Encender o apagar un LED (salida digital: 0 voltios = apagado, 3.3 voltios
+  = encendido).
+  \item Leer si un botón está pulsado o no (entrada digital).
+  \item Comunicarse con otro chip siguiendo un protocolo concreto (por ejemplo,
+  SPI o UART, que veremos a continuación).
+\end{itemize}
+
+Cada GPIO se identifica con un número (GPIO0, GPIO4, GPIO35, etc.). Un fabricante
+de placas debe decidir, al diseñar el circuito, \textbf{qué GPIO se conecta a qué
+componente}: por ejemplo, ``el GPIO 4 controla el LED de estado'' o ``los GPIO 11,
+12 y 13 forman el bus SPI que habla con la tarjeta microSD''. Esta correspondencia
+se documenta en lo que se llama un \textbf{mapa de pines} (\emph{pinout}), que
+veremos en detalle en el Capítulo~3 para la placa concreta de este manual.
+
+\section{Protocolos de comunicación entre chips}
+
+Un microcontrolador casi nunca trabaja solo: necesita comunicarse con otros chips
+de la placa (una tarjeta de memoria, un módulo de radio, el ordenador, etc.). Para
+ello existen protocolos de comunicación estandarizados. En este manual nos
+encontraremos tres:
+
+\subsection{UART (comunicación serie simple)}
+
+\begin{definicionbox}[UART]
+\textbf{UART} (\emph{Universal Asynchronous Receiver-Transmitter}) es el protocolo
+de comunicación más sencillo entre dos chips: utiliza únicamente dos cables para
+transmitir datos, uno llamado \textbf{TX} (\emph{transmit}, transmisión) y otro
+\textbf{RX} (\emph{receive}, recepción). Un chip envía datos bit a bit por su pin
+TX, que se conecta al pin RX del otro chip, y viceversa.
+\end{definicionbox}
+
+Para que dos dispositivos UART se entiendan, deben estar configurados a la misma
+\textbf{velocidad}, medida en baudios (símbolos por segundo). Una velocidad muy
+habitual, que veremos repetida varias veces en este manual, es
+\textbf{115200 baudios}. Si un extremo habla a 115200 y el otro espera 9600, el
+resultado será una sucesión de caracteres ilegibles, aunque el cableado sea correcto.
+
+\subsection{SPI (bus de alta velocidad compartido)}
+
+\begin{definicionbox}[SPI]
+\textbf{SPI} (\emph{Serial Peripheral Interface}) es un protocolo pensado para
+comunicar un microcontrolador con \textbf{varios} periféricos a alta velocidad,
+compartiendo la mayoría de los cables entre todos ellos. Usa normalmente tres
+líneas compartidas:
+\begin{itemize}
+  \item \textbf{MOSI} (\emph{Master Out, Slave In}): datos que salen del
+  microcontrolador hacia el periférico.
+  \item \textbf{MISO} (\emph{Master In, Slave Out}): datos que vuelven del
+  periférico hacia el microcontrolador.
+  \item \textbf{SCK} (\emph{Serial Clock}): una señal de reloj que marca el ritmo
+  de la transmisión, para que ambos lados sepan cuándo leer cada bit.
+\end{itemize}
+Como varios periféricos pueden compartir estas tres líneas, cada uno necesita
+además \textbf{su propia línea individual} llamada \textbf{CS} o \textbf{CS}
+(\emph{Chip Select}): el microcontrolador ``selecciona'' con qué periférico quiere
+hablar en cada momento poniendo en un estado concreto (normalmente a 0 voltios) el
+CS de ese periférico, y dejando los demás CS desactivados.
+\end{definicionbox}
+
+Esto explica por qué, como veremos en el Capítulo~3, una tarjeta microSD y un
+módulo de radio pueden compartir las mismas tres líneas MOSI/MISO/SCK, pero cada
+uno necesita su propio pin de \emph{Chip Select} independiente para no
+``hablar'' a la vez y generar interferencias en el bus.
+
+\subsection{USB y el puerto serie virtual}
+
+El \textbf{USB-C} que usamos para cargar y conectar la placa al ordenador no solo
+sirve para dar energía: también puede transportar datos. Los microcontroladores
+modernos como el ESP32-S3 incluyen un controlador USB capaz de presentarse ante el
+ordenador como un \textbf{puerto serie virtual} (lo que en Windows aparece como
+``COM3'', ``COM4'', etc., y en Linux o macOS como \texttt{/dev/ttyACM0} o similar).
+A través de ese puerto serie virtual es por donde se envían los comandos y se
+reciben los mensajes de depuración del firmware, y también por donde se
+\textbf{flashea} (graba) un nuevo programa en la memoria del chip.
+
+\section{El modo \emph{bootloader}: la puerta de entrada para flashear}
+
+\begin{definicionbox}[Bootloader]
+El \textbf{bootloader} es un pequeño programa, grabado de fábrica en el
+microcontrolador, que se ejecuta nada más encender el chip \textbf{antes} que el
+firmware principal. Su trabajo es decidir: ``¿debo simplemente arrancar el
+programa que ya está guardado en la memoria Flash, o debo quedarme a la espera de
+que alguien me envíe un programa nuevo para grabarlo?''.
+\end{definicionbox}
+
+Esta segunda opción es el llamado \textbf{modo bootloader} (o \emph{modo de
+descarga}), y normalmente se activa manteniendo pulsado un botón concreto
+(frecuentemente etiquetado \texttt{BOOT} o \texttt{IO0}) mientras se reinicia el
+chip con otro botón (\texttt{RESET} o \texttt{EN}). Entraremos en el procedimiento
+exacto para la placa de este manual en el Capítulo~5, pero el concepto general
+--mantener un botón, reiniciar, soltar-- es común a prácticamente cualquier placa
+basada en ESP32.
+
+\section{Resumen visual del capítulo}
+
+\begin{center}
+\begin{tabular}{@{}p{3.2cm}p{10.5cm}@{}}
+\toprule
+\textbf{Término} & \textbf{En una frase} \\
+\midrule
+Microcontrolador & Ordenador diminuto en un solo chip, dedicado a una tarea. \\
+Flash & Memoria permanente donde vive el programa (firmware). \\
+RAM / PSRAM & Memoria de trabajo temporal, se borra al apagar. \\
+GPIO & Pines programables para leer o generar señales eléctricas. \\
+UART & Comunicación serie simple, 2 cables (TX/RX), a una velocidad en baudios. \\
+SPI & Bus de alta velocidad compartido (MOSI/MISO/SCK + un CS por dispositivo). \\
+Bootloader & Programa inicial que decide si arrancar o esperar un nuevo firmware. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Con este vocabulario ya podemos avanzar hacia el segundo gran bloque de
+fundamentos: cómo funcionan las redes inalámbricas que la placa va a analizar.
+\chapter{Fundamentos de redes inalámbricas}
+
+Este capítulo es, probablemente, el más importante de todo el manual para entender
+\emph{qué} está pasando realmente cuando ejecutemos los talleres del
+Capítulo~6. No vamos a memorizar comandos sin más: vamos a entender primero
+\textbf{el lenguaje que hablan los dispositivos Wi-Fi y Bluetooth por el aire},
+para que cada comando tenga sentido.
+
+\section{¿Qué significa realmente ``redes inalámbricas''?}
+
+Cuando dos dispositivos se comunican por cable, la información viaja confinada
+dentro de ese cable. En una red \textbf{inalámbrica}, en cambio, la información se
+transmite mediante \textbf{ondas de radio} que se propagan por el aire en todas
+direcciones. Esto tiene una consecuencia fundamental que conviene interiorizar
+desde el principio:
+
+\begin{notabox}
+Cualquier receptor de radio situado dentro del alcance de la señal puede
+\textbf{escuchar} esas ondas, de la misma manera que cualquier persona con un
+televisor puede sintonizar un canal público. Esto no es un fallo de seguridad en
+sí mismo: es una propiedad física de las ondas de radio. La seguridad de una red
+inalámbrica no depende de que \emph{nadie pueda oírla}, sino de que lo que se
+transmite esté \textbf{cifrado}, de forma que aunque alguien capture la señal, no
+pueda entender su contenido.
+\end{notabox}
+
+Esta idea es la base de todo lo que haremos en los talleres: vamos a aprender a
+``escuchar'' el aire de forma pasiva (sin interferir con nadie) para entender qué
+información viaja sin cifrar y por qué, y a observar --únicamente en nuestro propio
+entorno de pruebas-- qué aspecto tienen ciertas anomalías que un sistema de
+seguridad debería detectar.
+
+\section{Capas de comunicación: una analogía postal}
+
+Las redes de datos se diseñan por capas, cada una resolviendo un problema distinto.
+Imagina el envío de una carta:
+
+\begin{itemize}
+  \item La \textbf{capa física} es el camión que transporta el correo: en redes
+  inalámbricas, es la propia señal de radio (una frecuencia concreta, una potencia,
+  una modulación).
+  \item La \textbf{capa de enlace} es el sistema de direcciones postales del barrio:
+  define cómo se identifican los dispositivos entre sí dentro de la misma red local
+  (direcciones MAC) y cómo se ordenan los mensajes de control, por ejemplo,
+  anuncios de redes existentes.
+  \item Las capas superiores (red, transporte, aplicación) son el contenido de la
+  carta en sí: direcciones IP, la web que estás viendo, el mensaje que envías por
+  una app, etc.
+\end{itemize}
+
+En este manual trabajaremos casi siempre en las \textbf{dos primeras capas}: cómo
+se anuncian las redes y cómo se identifican los dispositivos, sin llegar a mirar
+el contenido cifrado de las comunicaciones de nivel superior.
+
+\section{Wi-Fi: conceptos imprescindibles}
+
+\subsection{Puntos de acceso, SSID y BSSID}
+
+\begin{definicionbox}[Punto de acceso (AP)]
+Un \textbf{punto de acceso} (\emph{Access Point}, AP) es el dispositivo que crea
+una red Wi-Fi a la que otros equipos se conectan. El router de tu casa normalmente
+incluye uno integrado.
+\end{definicionbox}
+
+\begin{definicionbox}[SSID y BSSID]
+El \textbf{SSID} (\emph{Service Set Identifier}) es el \textbf{nombre} legible de
+la red que ves al buscar redes Wi-Fi desde tu móvil (p.\,ej. ``MiCasa\_5G''). El
+\textbf{BSSID} es la \textbf{dirección MAC} del propio punto de acceso: un
+identificador único de 48 bits (escrito como seis pares de caracteres
+hexadecimales, por ejemplo \texttt{AA:BB:CC:11:22:33}) que, a diferencia del SSID,
+no se puede cambiar libremente porque suele estar grabado en el propio chip de
+radio. Dos redes distintas pueden tener el mismo SSID (por ejemplo, dos vecinos
+que han llamado a su red ``WiFi''), pero nunca el mismo BSSID.
+\end{definicionbox}
+
+\subsection{Canales y la banda de 2,4\,GHz}
+
+El espectro de radio disponible para Wi-Fi en la banda de 2,4\,GHz se divide en
+\textbf{canales}, numerados habitualmente del 1 al 13 (según el país). Cada canal
+ocupa una porción de frecuencia, y canales adyacentes se solapan parcialmente entre
+sí, de forma parecida a como dos emisoras de radio muy próximas en el dial pueden
+interferirse.
+
+\begin{notabox}
+Por esta razón, en la banda de 2,4\,GHz se recomienda usar únicamente los canales
+\textbf{1, 6 y 11}, que son los tres únicos que no se solapan entre sí en la
+mayoría de regiones. Configurar un router en, por ejemplo, el canal 4 puede
+provocar interferencias con redes vecinas que usen el canal 1 o el 6. Este es
+precisamente uno de los aspectos que aprenderemos a comprobar en el Taller~1.
+\end{notabox}
+
+\subsection{Frames de gestión 802.11: el ``lenguaje'' del Wi-Fi}
+
+El estándar que rige el Wi-Fi se llama \textbf{IEEE 802.11}. Dentro de él, existen
+varios tipos de paquetes (llamados \emph{frames} o tramas). Los que más nos
+interesan en este manual son los \textbf{frames de gestión}, que sirven para que
+los dispositivos se anuncien, se descubran y se conecten entre sí --- y que, a
+diferencia de los datos de una página web o una app, viajan \textbf{sin cifrar} en
+la inmensa mayoría de las redes, porque deben poder ser leídos por cualquier
+dispositivo antes incluso de haberse conectado.
+
+\begin{definicionbox}[Beacon frame]
+Un \textbf{frame Beacon} (``baliza'') es un mensaje que un punto de acceso envía
+de forma periódica y automática (normalmente varias veces por segundo) para
+anunciar: ``aquí hay una red llamada tal, en el canal tal, con este tipo de
+cifrado''. Es exactamente lo que hace que tu móvil pueda listar las redes Wi-Fi
+disponibles sin que tú hagas nada: simplemente está escuchando los beacons que ya
+están en el aire.
+\end{definicionbox}
+
+\begin{definicionbox}[Probe Request / Probe Response]
+Un \textbf{Probe Request} es el mensaje inverso: lo envía un \textbf{dispositivo
+cliente} (un móvil, un portátil) preguntando activamente ``¿hay por aquí alguna
+red con este nombre?'' --- típicamente para redes que el dispositivo ya conoce y
+a las que intenta reconectarse automáticamente. El punto de acceso correspondiente
+responde con un \textbf{Probe Response}, similar en contenido a un beacon.
+\end{definicionbox}
+
+\begin{notabox}[Por qué importa la aleatorización de MAC]
+Durante años, los Probe Requests de un móvil revelaban su dirección MAC real y la
+lista de redes que conocía (por ejemplo, el nombre del Wi-Fi de tu casa, de tu
+oficina o de una cafetería que visitaste), lo que permitía, en teoría, rastrear
+los movimientos de una persona entre distintos puntos de acceso que capturasen
+esos probes. Por eso los sistemas operativos modernos (iOS, Android, Windows)
+implementan la \textbf{aleatorización de direcciones MAC}: el dispositivo usa una
+dirección MAC distinta y aleatoria cada vez que escanea redes, en lugar de su
+dirección real de fábrica, precisamente para dificultar este tipo de seguimiento.
+En el Taller~2 observaremos este comportamiento en la práctica.
+\end{notabox}
+
+\begin{definicionbox}[Deauthentication frame]
+Un \textbf{frame de desautenticación} (\emph{deauth}) es un mensaje de gestión que
+le indica a un cliente ``tu sesión con este punto de acceso ha terminado, debes
+desconectarte''. Fue diseñado originalmente para que un punto de acceso pudiera
+desconectar ordenadamente a un cliente (por ejemplo, al apagarse o reiniciarse).
+El problema histórico de este mecanismo es que, en las versiones más antiguas del
+estándar, \textbf{estos frames no estaban autenticados ni cifrados}: cualquiera
+podía fabricar un frame de deauth falsificando la dirección de origen, provocando
+que un cliente se desconectase sin motivo legítimo. Esta debilidad conocida es,
+precisamente, la razón de ser del Taller~3 de este manual: aprender a
+\textbf{detectar} estos frames anómalos desde el punto de vista defensivo, nunca a
+generarlos contra terceros.
+\end{definicionbox}
+
+\subsection{Cifrado: WEP, WPA2 y WPA3}
+
+A lo largo de la historia del Wi-Fi han existido distintos protocolos para cifrar
+el tráfico de datos de una red:
+
+\begin{itemize}
+  \item \textbf{WEP} (\emph{Wired Equivalent Privacy}): el más antiguo, hoy
+  considerado \textbf{obsoleto e inseguro}, con debilidades criptográficas bien
+  documentadas que permiten romper su cifrado en minutos con herramientas
+  públicas. No debería usarse en ninguna red moderna.
+  \item \textbf{WPA2} (\emph{Wi-Fi Protected Access 2}): durante más de una década
+  ha sido el estándar de facto, usando el algoritmo de cifrado \textbf{AES}. Sigue
+  siendo razonablemente seguro si se usa una contraseña robusta, aunque tiene
+  debilidades conocidas (como ataques de diccionario sobre el proceso de
+  autenticación de 4 pasos, el ``4-way handshake'').
+  \item \textbf{WPA3}: la versión más moderna, que corrige varias debilidades de
+  WPA2 mediante un nuevo método de intercambio de claves (SAE, \emph{Simultaneous
+  Authentication of Equals}) resistente a ataques de diccionario offline.
+\end{itemize}
+
+\begin{definicionbox}[802.11w / PMF -- Protected Management Frames]
+\textbf{PMF} (\emph{Protected Management Frames}, parte del estándar
+\textbf{802.11w}) es una extensión que \textbf{cifra y autentica también los
+frames de gestión}, incluidos los de desautenticación. Cuando PMF está activo, un
+atacante ya no puede simplemente fabricar un frame de deauth falso: el cliente y
+el punto de acceso lo rechazarán porque no está correctamente autenticado. Activar
+PMF (cuando el router lo permite) es una de las defensas más directas contra el
+problema descrito en el apartado anterior, y es exactamente lo que estudiaremos
+conceptualmente en el Taller~3.
+\end{definicionbox}
+
+\section{Bluetooth Low Energy (BLE): lo esencial}
+
+\begin{definicionbox}[Bluetooth Low Energy]
+\textbf{BLE} es una variante del Bluetooth clásico diseñada para consumir muy poca
+energía, pensada para dispositivos que funcionan con pilas durante meses o años:
+pulseras de actividad, sensores de temperatura, cerraduras inteligentes,
+auriculares, etc.
+\end{definicionbox}
+
+De forma similar a los beacons Wi-Fi, los dispositivos BLE emiten periódicamente
+unos paquetes llamados \textbf{paquetes de \emph{advertising}} (anuncio), que
+sirven para que otros dispositivos cercanos (como tu móvil) puedan descubrirlos
+sin necesidad de estar ya emparejados. Estos paquetes de advertising suelen incluir
+el nombre del dispositivo, algunos datos de su fabricante y, igual que ocurría con
+las direcciones MAC de Wi-Fi, \textbf{una dirección que también puede ser
+aleatoria y rotar con el tiempo} en los dispositivos modernos, precisamente para
+proteger la privacidad del usuario frente a un seguimiento prolongado. En el
+Taller~5 observaremos este comportamiento con nuestros propios dispositivos BLE.
+
+\section{Captura de tráfico y el formato .pcap}
+
+\begin{definicionbox}[Modo monitor y sniffing pasivo]
+Una tarjeta de red Wi-Fi normalmente solo procesa los paquetes dirigidos a ella.
+El \textbf{modo monitor} es un modo especial en el que la tarjeta captura
+\textbf{todos} los paquetes que puede ver en un canal determinado, estén o no
+dirigidos a ella. A esta actividad de captura pasiva, sin interferir en la
+comunicación, se la denomina \textbf{sniffing} (``olfatear''). Es pasiva porque el
+dispositivo que captura no transmite nada: solo escucha.
+\end{definicionbox}
+
+\begin{definicionbox}[Formato .pcap]
+\textbf{.pcap} (\emph{Packet Capture}) es un formato de archivo estándar para
+guardar paquetes de red capturados, de forma que después se puedan abrir y
+analizar con herramientas como \textbf{Wireshark}, el analizador de protocolos de
+red gratuito y de código abierto más usado del mundo. En el Taller~4 generaremos
+nuestro propio archivo .pcap y lo analizaremos.
+\end{definicionbox}
+
+\section{Resumen visual del capítulo}
+
+\begin{center}
+\begin{tabular}{@{}p{3.3cm}p{10.4cm}@{}}
+\toprule
+\textbf{Término} & \textbf{En una frase} \\
+\midrule
+SSID / BSSID & Nombre de la red / dirección MAC única del punto de acceso. \\
+Canal & Porción de frecuencia; en 2,4\,GHz usar 1, 6 u 11 para evitar solapes. \\
+Beacon & Anuncio periódico de un AP: ``aquí hay una red''. \\
+Probe Request & Un cliente preguntando por redes que ya conoce. \\
+Deauth frame & Mensaje de desconexión, históricamente falsificable sin PMF. \\
+PMF (802.11w) & Cifra los frames de gestión; defensa directa contra deauth falso. \\
+WPA2 / WPA3 & Protocolos de cifrado del tráfico de datos Wi-Fi. \\
+BLE advertising & Anuncio periódico de un dispositivo Bluetooth de bajo consumo. \\
+Modo monitor & Captura pasiva de todo el tráfico visible en un canal. \\
+.pcap & Formato estándar de archivo para guardar capturas de red. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Con estos dos primeros capítulos ya tenemos el vocabulario de electrónica y de
+redes necesario. En el siguiente capítulo aplicaremos estos conceptos directamente
+sobre la arquitectura hardware de la placa objeto de este manual.
+\chapter{Arquitectura hardware de la placa}
+
+Con el vocabulario de los dos capítulos anteriores, ya podemos analizar en
+profundidad el diseño electrónico de la placa objeto de este manual: una PCB
+(\emph{Printed Circuit Board}, placa de circuito impreso) compacta de
+$67{,}00 \times 47{,}00$\,mm pensada como complemento para el dispositivo
+Flipper Zero, aunque también capaz de funcionar de forma completamente autónoma.
+
+\section{El problema que resuelve esta placa}
+
+Quien empieza a formarse en seguridad inalámbrica suele toparse pronto con una
+limitación práctica: muchos módulos de expansión para Flipper Zero solo funcionan
+mientras están físicamente conectados a él, y otras placas genéricas basadas en
+ESP32 carecen de protecciones eléctricas adecuadas si se conectan \emph{a la vez}
+al ordenador (por USB) y al Flipper (por su conector de expansión). Esta placa
+integra en un único diseño:
+
+\begin{itemize}
+  \item \textbf{Acoplamiento nativo al Flipper Zero}: encaja directamente en el
+  conector de expansión (\emph{header}) GPIO superior de 18 pines del Flipper,
+  respetando sus medidas exactas (hueco central de 17,78\,mm entre el Pin~8 y el
+  Pin~9, situado a 2,30\,mm del borde inferior) para quedar perfectamente enrasada.
+  \item \textbf{Modo autónomo (\emph{Standalone})}: alimentada simplemente con un
+  cargador USB-C o una batería portátil (\emph{powerbank}), sin necesidad del
+  Flipper Zero en absoluto, levantando su propia red Wi-Fi de control.
+  \item \textbf{Consola dual simultánea}: puede mostrar la misma información de
+  depuración a la vez por el cable USB-C del ordenador, por el propio Flipper Zero
+  y por una interfaz web.
+  \item \textbf{Protección eléctrica si se usan ambas fuentes a la vez}: evita
+  daños si el usuario conecta el cable USB-C al ordenador mientras la placa sigue
+  insertada en el Flipper Zero.
+\end{itemize}
+
+Vamos a explicar, uno por uno, los bloques de hardware que hacen posible todo esto.
+
+\section{El cerebro de la placa: el módulo ESP32-S3-WROOM-1U-N8R8}
+
+La placa integra un módulo \textbf{ESP32-S3-WROOM-1U-N8R8}, fabricado por
+Espressif. Descompongamos ese nombre, que en realidad describe con precisión sus
+características:
+
+\begin{itemize}
+  \item \textbf{ESP32-S3}: la familia de microcontrolador, con radio integrada de
+  Wi-Fi (2,4\,GHz) y Bluetooth Low Energy, y soporte nativo para USB.
+  \item \textbf{WROOM}: la serie de módulos ``llave en mano'' de Espressif, que
+  incluyen el chip, la memoria y la circuitería de radiofrecuencia necesaria
+  (incluyendo normalmente una antena) ya soldados en una placa auxiliar pequeña,
+  lista para integrarse en un diseño mayor.
+  \item \textbf{1U}: variante con conector \textbf{U.FL} para \textbf{antena
+  externa}, en lugar de la antena impresa en la propia placa. Esto permite usar
+  antenas de mayor ganancia o reubicar la antena fuera de la carcasa si fuese
+  necesario.
+  \item \textbf{N8R8}: indica la memoria integrada: \textbf{8\,MB de Flash}
+  (``N8'') y \textbf{8\,MB de PSRAM Octal} (``R8''), los dos tipos de memoria que
+  explicamos en el Capítulo~1.
+\end{itemize}
+
+\begin{avisobox}[Restricción crítica de silicio: por qué GPIO35-37 quedan sin usar]
+En los módulos de la variante \textbf{N8R8}, la memoria PSRAM Octal \textbf{no se
+conecta mediante cables externos visibles}: viaja internamente, dentro del propio
+módulo, utilizando tres pines del chip que en otras variantes del ESP32-S3 sí
+estarían libres para el diseñador de la placa: \textbf{GPIO35, GPIO36 y GPIO37}.
+
+Esto significa que, si el diseño de la PCB intentase usar esos tres pines para
+cualquier otra cosa (por ejemplo, otro sensor o botón), se produciría un conflicto
+eléctrico con la propia memoria PSRAM, pudiendo impedir que el firmware arranque
+correctamente al compilarlo con compatibilidad \textbf{OPI PSRAM} (el modo de
+acceso de alta velocidad a esta memoria). Por esta razón, en esta PCB esos tres
+pads se dejan deliberadamente \textbf{sin conectar} (``NC'', \emph{Not
+Connected}). Es un ejemplo perfecto de cómo una limitación del chip obliga a
+tomar una decisión concreta en el diseño del circuito impreso.
+\end{avisobox}
+
+\section{Sistema de alimentación dual mediante diodos OR-ing}
+
+Esta es, probablemente, la parte más interesante del diseño eléctrico de la placa,
+y merece una explicación detallada porque introduce un componente que no vimos en
+el Capítulo~1: el \textbf{diodo}.
+
+\subsection{¿Qué es un diodo y para qué sirve aquí?}
+
+\begin{definicionbox}[Diodo]
+Un \textbf{diodo} es un componente electrónico muy simple que se comporta como una
+``válvula unidireccional'' para la corriente eléctrica: permite que la corriente
+fluya en un sentido, pero \textbf{bloquea} que fluya en el sentido contrario. Un
+\textbf{diodo Schottky} es un tipo concreto de diodo, muy usado en electrónica de
+alimentación, que tiene la ventaja de producir muy poca caída de tensión y
+reaccionar muy rápido.
+\end{definicionbox}
+
+El componente \textbf{BAT54C} usado en esta placa es, en realidad, \textbf{dos
+diodos Schottky dentro de un mismo encapsulado}, compartiendo el mismo terminal de
+salida (cátodo común). Esta configuración de dos diodos compartiendo salida se
+llama habitualmente \textbf{``OR-ing'' de alimentación} (porque se comporta como
+una compuerta lógica OR: la salida recibe corriente si la fuente~A \emph{o} la
+fuente~B está presente).
+
+\subsection{¿Por qué no usar simplemente un interruptor mecánico?}
+
+Un diseño más simple sería poner un interruptor físico para que el usuario elija
+``modo USB'' o ``modo Flipper''. El problema de esa solución es puramente humano:
+\textbf{el usuario podría olvidarse de cambiarlo}, o conectar ambas fuentes de
+alimentación a la vez pensando que el interruptor ya protege el circuito cuando en
+realidad no es así. Los diodos OR-ing resuelven esto de forma completamente
+automática y pasiva, sin que el usuario tenga que acordarse de nada ni tomar
+ninguna decisión.
+
+\subsection{Cómo funciona el circuito paso a paso}
+
+La placa tiene dos posibles fuentes de alimentación de 5 voltios:
+
+\begin{itemize}
+  \item \textbf{J1 (USB-C)}: el puerto USB-C propio de la placa, con tensión
+  \texttt{PWR\_5V\_USB}.
+  \item \textbf{J2 Pin~1 (conector Flipper)}: la alimentación de 5\,V que el
+  propio Flipper Zero suministra a través de su conector de expansión,
+  \texttt{PWR\_5V\_FLIPPER\_IN}.
+\end{itemize}
+
+Cada una de estas dos fuentes pasa por su propio diodo del BAT54C (llamémoslos
+D1 y D2) antes de unirse en un único punto que alimenta el resto del circuito.
+Gracias a la propiedad ``unidireccional'' del diodo que explicamos antes:
+
+\begin{itemize}
+  \item Si \textbf{solo} hay alimentación por USB-C (modo \emph{Standalone}),
+  D1 deja pasar la corriente hacia el regulador de tensión \textbf{AMS1117-3.3}
+  (que bajamos de 5\,V a 3,3\,V, la tensión que necesita el propio ESP32-S3), y
+  D2 lleva energía a la sección de radiofrecuencia (los zócalos para módulos
+  CC1101 y nRF24L01+).
+  \item Si \textbf{solo} hay alimentación desde el Flipper Zero (modo acoplado
+  sin USB), ocurre el proceso equivalente a través del otro diodo.
+  \item Si \textbf{ambas} fuentes están presentes a la vez (modo Dual: Flipper
+  insertado \emph{y} cable USB-C conectado al ordenador), \textbf{cada diodo
+  bloquea automáticamente que la corriente de una fuente se cuele hacia la otra
+  fuente}. Esto es exactamente lo que evita que, por ejemplo, una diferencia de
+  tensión entre el puerto USB de tu ordenador y la alimentación del Flipper Zero
+  pueda dañar alguno de los dos dispositivos.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.9cm and 1.1cm,
+  box/.style={draw=azulprincipal, fill=azulclaro, rounded corners=4pt, align=center, font=\footnotesize, minimum height=0.9cm, inner sep=5pt},
+  diode/.style={draw=verdenota, fill=white, rounded corners=3pt, align=center, font=\scriptsize\bfseries, inner sep=4pt},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, color=azulprincipal!80!black}
+]
+  \node[box] (usb) {\textbf{J1: USB-C (5,0\,V)}\\ \texttt{PWR\_5V\_USB}};
+  \node[box, below=0.75cm of usb] (flip5) {\textbf{J2 Pin 1: Flipper (5\,V)}\\ \texttt{PWR\_5V\_FLIPPER\_IN}};
+  \node[diode, right=1.0cm of $(usb)!0.5!(flip5)$] (d1) {\textbf{D1 (BAT54C)}\\ OR-ing 5\,V};
+  \node[box, right=0.9cm of d1] (ldo) {\textbf{U1: AMS1117-3.3}\\ Regulador 800\,mA};
+  \node[box, right=0.9cm of ldo] (esp) {\textbf{U2: ESP32-S3}\\ + MicroSD (\texttt{3,3\,V})};
+
+  \node[diode, below=0.85cm of ldo] (d2) {\textbf{D2 (BAT54C)}\\ OR-ing 3,3\,V};
+  \node[box, left=0.9cm of d2] (flip3) {\textbf{J2 Pin 9: Flipper (3,3\,V)}\\ \texttt{PWR\_3V3\_FLIPPER}};
+  \node[box, right=0.9cm of d2] (rf) {\textbf{Zócalos RF (\textasciitilde3,05--3,3\,V)}\\ \texttt{CC1101} + \texttt{nRF24L01+}};
+
+  \draw[arr] (usb.east) -- (d1.north west);
+  \draw[arr] (flip5.east) -- (d1.south west);
+  \draw[arr] (d1) -- node[above,font=\scriptsize]{\texttt{VSYS}} (ldo);
+  \draw[arr] (ldo) -- node[above,font=\scriptsize]{\texttt{3V3\_ESP}} (esp);
+  \draw[arr] (esp.south) |- (d2.north east);
+  \draw[arr] (flip3.east) -- (d2.west);
+  \draw[arr] (d2.east) -- (rf.west);
+\end{tikzpicture}
+\caption{Esquema lógico de alimentación segura \emph{Dual OR-ing} mediante diodos Schottky \texttt{BAT54C}.}
+\end{figure}
+
+\begin{notabox}[Lectura del esquema lógico]
+La figura anterior resume el flujo completo: las dos fuentes de 5\,V entran por la izquierda, pasan por su diodo OR-ing (\texttt{D1}) y alimentan el regulador \texttt{AMS1117-3.3} que da energía al ESP32-S3 y a la microSD; por otro lado, \texttt{D2} combina los 3,3\,V del regulador y los 3,3\,V del Flipper para energizar de forma segura los zócalos de radio (\texttt{CC1101} y \texttt{nRF24L01+}).
+\end{notabox}
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{2.6cm}p{2.6cm}p{2.6cm}p{2.6cm}p{2.9cm}@{}}
+\toprule
+\textbf{Fuente} & \textbf{Diodo} & \textbf{Destino} & \textbf{Tensión} & \textbf{Protección} \\
+\midrule
+J1 USB-C (5\,V) & D1 (BAT54C) & Regulador AMS1117-3.3 & 5\,V $\to$ 3,3\,V & Bloquea retorno hacia J2 \\
+J2 Flipper (5\,V) & D1 (BAT54C) & Regulador AMS1117-3.3 & 5\,V $\to$ 3,3\,V & Bloquea retorno hacia J1 \\
+J1 / J2 & D2 (BAT54C) & Zócalos RF & $\sim$3,05--3,3\,V & Aísla la sección de radio \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Mapa de pines: el ``callejero'' de la placa}
+
+Un \textbf{mapa de pines} (\emph{pinout}) documenta qué GPIO del microcontrolador
+se ha conectado a qué parte del circuito. Es la referencia imprescindible para
+entender el firmware y para diagnosticar problemas. A continuación se reproduce el
+mapa completo verificado para esta placa:
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.1cm}p{1.6cm}p{2.6cm}p{6.3cm}@{}}
+\toprule
+\textbf{Subsistema} & \textbf{GPIO} & \textbf{Red en PCB} & \textbf{Función y protección} \\
+\midrule
+USB-C nativo (J1) & 19 / 20 & USB\_ESP\_DN / DP & Consola serie con el PC y flasheo directo, sin necesitar un chip adaptador UART-USB externo. \\
+UART Flipper (J2) & 43 / 44 & TX0 / RX0 & Puente serie hacia el Flipper Zero, a 115200 baudios (ver Capítulo~1, sección UART). \\
+Bus SPI compartido & 11/12/13 & MOSI/SCK/MISO & Compartido entre la tarjeta microSD y los zócalos de radio, con resistencias de aislamiento de 330\,$\Omega$. \\
+MicroSD (J\_SD1) & 10 & SD\_SPI\_CS & \emph{Chip Select} dedicado de la microSD (constante \texttt{HAS\_SEPARATE\_SD} en el firmware), con resistencia \emph{pull-up} de 10\,k$\Omega$. \\
+Botón SW2 (BOOT) & 0 & BOOT\_ESP\_IO0 & Una pulsación larga ($>$1,2\,s) activa/desactiva el modo MobileAP; junto con SW1 entra en modo bootloader. \\
+Botón SW1 (RESET) & EN & EN\_ESP\_RESET & Reinicio por hardware del ESP32-S3. \\
+LED de estado (LED1) & 4 & LED\_STATUS\_IO4 & LED verde (constante \texttt{ACT\_LED\_PIN} en el firmware); parpadea 3 veces rápido al arrancar correctamente. \\
+Sub-GHz CC1101 & 1, 2, 38 & CSN, GDO0, GDO2 & Rutado en la PCB V8.2 para uso desde el Flipper o firmware futuro. \\
+2,4\,GHz nRF24L01+ & 48, 47, 21 & CSN, CE, IRQ & Rutado en la PCB V8.2 para uso desde el Flipper o firmware futuro. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{notabox}[Qué significa que el bus SPI esté ``compartido'']
+Recordando el Capítulo~1: el bus SPI comparte las líneas MOSI, MISO y SCK entre
+varios periféricos. En esta placa, \textbf{tanto la tarjeta microSD como los
+zócalos de radio CC1101/nRF24L01+ usan el mismo bus físico}. Lo que los diferencia
+es su propio pin de \emph{Chip Select} (CS): el GPIO~10 selecciona la microSD,
+mientras que los módulos de radio usan sus propios pines CSN (GPIO~1 para el
+CC1101 y GPIO~48 para el nRF24L01+). El microcontrolador activa un único CS cada
+vez que quiere ``hablar'' con ese periférico concreto, evitando así que dos
+dispositivos respondan a la vez y corrompan los datos en el bus.
+\end{notabox}
+
+\begin{notabox}[Por qué ``rutado... para firmware futuro'']
+Que un componente esté ``rutado en la PCB'' significa que las pistas de cobre que
+lo conectan al microcontrolador \textbf{existen físicamente} en el circuito
+impreso, aunque el firmware actualmente instalado no tenga por qué usarlas todas
+de forma activa. Es habitual en el diseño de hardware dejar preparadas
+conexiones para funciones que se activarán en una versión de software posterior,
+sin tener que rediseñar la placa física.
+\end{notabox}
+
+\section{Los conectores físicos de la placa}
+
+Para terminar de situar el hardware, repasemos los conectores visibles en la PCB:
+
+\begin{itemize}
+  \item \textbf{J1}: puerto \textbf{USB-C}, usado tanto para alimentar la placa
+  como para la consola serie y el flasheo del firmware.
+  \item \textbf{J2}: conector de \textbf{18 pines} que encaja en el header GPIO
+  superior del Flipper Zero, por el que viajan tanto alimentación (5\,V y 3,3\,V)
+  como las señales UART (TX0/RX0).
+  \item \textbf{J\_SD1}: ranura para tarjeta \textbf{microSD}, donde se guardan
+  las capturas de red en formato .pcap que estudiaremos en el Taller~4.
+  \item \textbf{Zócalos RF}: conectores para los módulos opcionales de radio
+  \textbf{CC1101} (sub-GHz) y \textbf{nRF24L01+} (2,4\,GHz), preparados para
+  funcionalidades futuras del firmware.
+  \item \textbf{Conector U.FL}: para la antena externa de 2,4\,GHz del propio
+  módulo ESP32-S3-WROOM-1U.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.48\textwidth]{images/render_v8_2_top.png}\hfill
+  \includegraphics[width=0.48\textwidth]{images/render_v8_2_bottom.png}
+  \caption{Vista superior (\texttt{F.Cu}) e inferior (\texttt{B.Cu}) de la PCB \texttt{Flipper Killer MK II V8.2 Edge} (conector \texttt{J2} a 2,30\,mm del borde inferior).}
+\end{figure}
+
+\section{Resumen visual del capítulo}
+
+\begin{center}
+\begin{tabular}{@{}p{3.6cm}p{10.1cm}@{}}
+\toprule
+\textbf{Elemento} & \textbf{En una frase} \\
+\midrule
+ESP32-S3-WROOM-1U-N8R8 & Microcontrolador con Wi-Fi/BLE, 8\,MB Flash, 8\,MB PSRAM, antena externa. \\
+GPIO35-37 (NC) & Reservados internamente por la PSRAM Octal; no se pueden reutilizar. \\
+Diodos BAT54C (OR-ing) & Combinan dos fuentes de 5\,V de forma segura y automática, sin interruptores. \\
+Bus SPI compartido & microSD y módulos de radio comparten líneas, cada uno con su propio CS. \\
+LED\_STATUS (GPIO4) & Confirma visualmente que el firmware ha arrancado correctamente. \\
+Botones SW1/SW2 & Reinicio (EN) y Boot/MobileAP (IO0); combinados entran en modo flasheo. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Con el hardware ya comprendido, pasamos en el siguiente capítulo a ver cómo el
+\textbf{firmware} organiza estos recursos para ofrecer sus tres modos de consola
+simultánea y el modo de control autónomo vía Wi-Fi.
+\chapter{Arquitectura software: \texttt{DualSerial} y \texttt{MobileAP}}
+
+El hardware que acabamos de estudiar necesita un programa que lo gobierne. Ese
+programa es un \textbf{firmware personalizado}, construido sobre un proyecto de
+código abierto muy conocido en el mundo de la seguridad Wi-Fi: \textbf{ESP32Marauder}.
+En este capítulo entenderemos qué aporta ese proyecto base y cómo el firmware de
+esta placa lo adapta para aprovechar su hardware específico.
+
+\section{¿Qué es ESP32Marauder?}
+
+\begin{definicionbox}[ESP32Marauder]
+\textbf{ESP32Marauder} es un firmware de código abierto, desarrollado
+originalmente por el programador conocido como \emph{JustCallMeKoko}, pensado
+para convertir placas basadas en ESP32 en herramientas de \textbf{análisis pasivo
+de redes Wi-Fi y Bluetooth}: escaneo de puntos de acceso, inventario de
+dispositivos, monitorización de tramas de gestión, y (según la variante y
+configuración) ciertas capacidades de prueba activa, como el envío de frames de
+desautenticación con fines de \textbf{auditoría controlada}. Es, en esencia, un
+``sistema operativo'' ligero especializado en el análisis del espectro
+inalámbrico, pensado para ejecutarse en hardware de bajo coste.
+\end{definicionbox}
+
+El firmware de esta placa parte de ese proyecto base y le añade una capa de
+integración específica para su hardware: principalmente, la gestión de sus dos
+botones, su LED de estado, su ranura microSD en los pines concretos ya vistos, y
+--lo más característico-- un sistema que permite usar \textbf{tres canales de
+control simultáneos}.
+
+\section{El problema de un único puerto serie}
+
+En un firmware convencional para microcontroladores, el \textbf{puerto serie}
+(ver Capítulo~1, sección UART) suele apuntar a una única interfaz de
+entrada/salida: o bien el USB del ordenador, o bien un puerto UART físico
+dedicado, pero no ambos a la vez de forma transparente. Esto supone una
+limitación práctica: si quieres ver la salida de la herramienta tanto en tu
+ordenador como en la pantalla del Flipper Zero, normalmente tendrías que elegir
+una de las dos, o duplicar manualmente la lógica del programa.
+
+\section{La solución: la clase \texttt{DualSerial}}
+
+El firmware de esta placa introduce una clase de software (en el sentido de
+programación orientada a objetos) llamada \textbf{\texttt{DualSerial}}, cuyo
+trabajo es \textbf{unificar la entrada y salida de datos} independientemente de
+por dónde llegue o deba salir la información. En términos sencillos: en lugar de
+que el programa escriba directamente ``al puerto USB'' o ``al puerto UART'',
+escribe a un único punto central (\texttt{DualSerial}), y es esta clase la que se
+encarga de \textbf{replicar} ese mismo contenido hacia todos los canales activos
+a la vez.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{4.3cm}p{4.3cm}p{4.9cm}@{}}
+\toprule
+\textbf{Canal} & \textbf{Vía física} & \textbf{Detalle técnico} \\
+\midrule
+PC (USB-C) & \texttt{HWCDCSerial} & Puerto serie por hardware nativo del ESP32-S3, a 115200 baudios. \\
+Flipper Zero (J2) & \texttt{Serial0} (GPIO 43/44) & UART clásico descrito en el mapa de pines del Capítulo~3. \\
+MobileAP (navegador) & Buffer circular de 4\,KB + \texttt{/api/cmd} & Interfaz web accesible en \texttt{http://192.168.4.1}. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{notabox}[¿Qué es un ``buffer circular''?]
+Un \textbf{buffer} es simplemente una zona de memoria reservada para guardar
+datos temporalmente. Que sea \textbf{circular} significa que, cuando se llena,
+los datos más antiguos se van sobrescribiendo con los nuevos, como una cinta de
+casete que graba en bucle: así, la interfaz web siempre puede mostrar
+``los últimos 4\,KB de salida de consola'' sin que la memoria del microcontrolador
+--limitada, a diferencia de la de un ordenador de escritorio-- se vaya llenando
+sin control a medida que pasa el tiempo.
+\end{notabox}
+
+Gracias a esta arquitectura, si ejecutas un comando de escaneo Wi-Fi desde el
+terminal de tu ordenador por USB-C, verás los resultados \textbf{a la vez} en ese
+mismo terminal, en la pantalla del Flipper Zero (si está acoplado) y en la
+interfaz web del navegador (si el modo MobileAP está activo) --- sin que tengas
+que configurar nada adicional ni elegir un único canal de salida.
+
+\section{El modo \texttt{MobileAP}: control autónomo desde el móvil}
+
+\begin{definicionbox}[Punto de acceso Wi-Fi propio del dispositivo]
+Hasta ahora hemos hablado de puntos de acceso como el router de casa, al que
+\emph{otros} dispositivos se conectan para salir a Internet. El modo
+\textbf{MobileAP} hace que \textbf{la propia placa se convierta en un punto de
+acceso Wi-Fi}, igual que hace un router portátil de datos móviles: crea su propia
+red Wi-Fi, con su propio SSID y su propia dirección IP, a la que tú te conectas
+directamente desde el móvil o el portátil para controlar el dispositivo, sin
+necesidad de que haya ninguna otra red ni acceso a Internet de por medio.
+\end{definicionbox}
+
+El flujo completo, tal y como lo vimos resumido en el mapa de pines, es el
+siguiente:
+
+\begin{enumerate}
+  \item Se mantiene pulsado el botón \textbf{SW2 (BOOT)} durante más de 1,2
+  segundos (o se ejecuta el comando \texttt{mobileap on} desde cualquiera de los
+  otros canales de \texttt{DualSerial}).
+  \item El ESP32-S3 activa su radio Wi-Fi en \textbf{modo punto de acceso},
+  levantando la red \texttt{FlipperKiller-AP}.
+  \item El móvil o portátil del usuario se conecta a esa red Wi-Fi como lo haría
+  con cualquier otra.
+  \item Al abrir un navegador y visitar la dirección \textbf{\texttt{http://192.168.4.1}}
+  (la dirección IP estándar que el ESP32 se asigna a sí mismo cuando actúa como
+  punto de acceso), se carga una página web servida directamente desde la propia
+  placa.
+  \item Esa página web se comunica con el firmware mediante peticiones a un
+  pequeño API interno, representado por los endpoints \textbf{\texttt{/api/cmd}} y \textbf{\texttt{/api/log}}: cada acción que pulsas en la interfaz web se traduce
+  en una petición HTTP que termina ejecutando el mismo comando que escribirías a
+  mano por el puerto serie.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.8cm and 1.2cm,
+  blk/.style={draw=azulprincipal, fill=azulclaro, rounded corners=4pt, align=center, font=\footnotesize, inner sep=6pt, minimum width=3.0cm},
+  core/.style={draw=azulprincipal, fill=azulprincipal, text=white, rounded corners=5pt, align=center, font=\footnotesize\bfseries, inner sep=8pt, minimum width=3.4cm},
+  arr/.style={{Stealth[length=2mm]}-{Stealth[length=2mm]}, thick, color=azulprincipal}
+]
+  \node[core] (cli) {\texttt{DualSerial} + CLI\\ \texttt{ESP32Marauder}};
+  \node[blk, left=1.2cm of cli] (usb) {\textbf{PC (USB-C)}\\ \texttt{HWCDCSerial} (115200)};
+  \node[blk, right=1.2cm of cli] (uart) {\textbf{Flipper Zero (J2)}\\ \texttt{Serial0} GPIO 43/44};
+  \node[blk, below=0.9cm of cli] (web) {\textbf{MobileAP (\texttt{192.168.4.1})}\\ Buffer circular 4\,KB + \texttt{/api/cmd}};
+
+  \draw[arr] (usb) -- (cli);
+  \draw[arr] (cli) -- (uart);
+  \draw[arr] (cli) -- (web);
+\end{tikzpicture}
+\caption{Flujo bidireccional simultáneo de \texttt{DualSerial} entre USB-C, UART del Flipper Zero y la WebUI \texttt{MobileAP}.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.31\textwidth]{images/mobile_ui_tut.png}\hfill
+  \includegraphics[width=0.31\textwidth]{images/mobile_ui_wifi.png}\hfill
+  \includegraphics[width=0.31\textwidth]{images/mobile_ui_ble.png}
+  \caption{Interfaz móvil \texttt{MobileAP} (\texttt{192.168.4.1}): guía inicial de bienvenida, pestaña \textbf{WiFi} y pestaña \textbf{BLE}.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.34\textwidth]{images/mobile_ui_cap.png}\hspace{1.0cm}
+  \includegraphics[width=0.34\textwidth]{images/mobile_ui_sys.png}
+  \caption{Interfaz móvil \texttt{MobileAP}: pestaña \textbf{Captura} (análisis \texttt{.pcap} y monitorización WIDS) y pestaña \textbf{Sistema}.}
+\end{figure}
+
+\begin{avisobox}[Sobre la contraseña de la red MobileAP]
+Como veremos en el Capítulo~5, la red \texttt{FlipperKiller-AP} de fábrica utiliza
+una contraseña por defecto conocida y documentada públicamente. Esto es habitual
+en dispositivos de este tipo pensados para configurarse rápidamente, pero conviene
+recordar una buena práctica general de seguridad: \textbf{cualquier dispositivo
+con una contraseña por defecto debería tratarse como si no tuviera contraseña en
+absoluto}, hasta que el propio usuario la cambie por una propia. En este caso
+concreto, dado que la placa está pensada para usarse en sesiones puntuales de
+laboratorio y no como una red permanente, lo más importante es simplemente
+\textbf{apagar el modo MobileAP} (\texttt{mobileap off}) en cuanto se termina de
+usar.
+\end{avisobox}
+
+\section{¿Por qué tiene sentido esta arquitectura de tres canales?}
+
+Conviene detenerse a pensar \emph{por qué} un diseño así resulta útil en la
+práctica, más allá de la comodidad:
+
+\begin{itemize}
+  \item \textbf{Para aprender}: al ver la misma salida por el terminal del
+  ordenador y por la pantalla del Flipper Zero a la vez, resulta mucho más fácil
+  relacionar cada comando de texto con lo que ocurre en la pantalla del
+  dispositivo, acelerando el aprendizaje.
+  \item \textbf{Para depurar}: si el Flipper Zero no muestra nada en pantalla,
+  pero el terminal del ordenador sí, se puede deducir rápidamente que el problema
+  está en la conexión física J2 (ver la tabla de solución de problemas del
+  Capítulo~7) y no en el firmware en sí.
+  \item \textbf{Para trabajar sin ordenador}: en el campo, sin un portátil a mano,
+  el modo \texttt{MobileAP} permite seguir controlando completamente la placa
+  únicamente con el teléfono móvil.
+\end{itemize}
+
+\section{Resumen visual del capítulo}
+
+\begin{center}
+\begin{tabular}{@{}p{3.6cm}p{10.1cm}@{}}
+\toprule
+\textbf{Elemento} & \textbf{En una frase} \\
+\midrule
+ESP32Marauder & Firmware base de código abierto para análisis pasivo Wi-Fi/BLE. \\
+\texttt{DualSerial} & Clase de software que replica toda la salida a los tres canales a la vez. \\
+\texttt{HWCDCSerial} & Canal de consola por USB-C hacia el PC, a 115200 baudios. \\
+\texttt{Serial0} & Canal UART hacia el Flipper Zero, por GPIO 43/44. \\
+\texttt{MobileAP} & Modo en el que la propia placa crea su red Wi-Fi de control. \\
+\texttt{/api/cmd} & Puente entre la interfaz web y los mismos comandos de consola. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Con la arquitectura de hardware y de software ya comprendidas, estamos listos
+para pasar a la parte práctica: en el siguiente capítulo aprenderemos a instalar
+(``flashear'') el firmware paso a paso.
+\chapter{Guía de instalación del firmware (flasheo)}
+
+En este capítulo vamos a instalar (``flashear'') el firmware en la placa, paso a
+paso, explicando qué hace cada herramienta y por qué existe cada paso --- no solo
+qué botones pulsar.
+
+\begin{definicionbox}[Flashear]
+\textbf{Flashear} es el verbo coloquial, muy extendido en electrónica, para
+describir la acción de \textbf{grabar un programa en la memoria Flash} de un
+microcontrolador (ver Capítulo~1). Es exactamente lo mismo que ``instalar un
+sistema operativo'' en un ordenador, pero a una escala mucho más pequeña y
+directa: el programa se transfiere bit a bit a la memoria permanente del chip.
+\end{definicionbox}
+
+Existen dos caminos para flashear esta placa: un \textbf{instalador web} que no
+requiere instalar nada en el ordenador, y un método mediante la herramienta de
+línea de comandos \textbf{esptool}, que permite instalar la compilación
+personalizada específica de esta placa.
+
+\section{Paso previo universal: entrar en modo bootloader}
+
+Recordando el Capítulo~1: el \textbf{bootloader} es el programa que decide si el
+chip debe arrancar su firmware normal o quedarse a la espera de recibir uno nuevo.
+Si el ordenador no detecta la placa, o el proceso de flasheo se queda esperando
+conexión indefinidamente, casi siempre significa que el chip \textbf{no ha entrado
+en modo bootloader}. El procedimiento para forzar ese modo es el siguiente:
+
+\begin{enumerate}
+  \item Conecta la placa al ordenador con un \textbf{cable USB-C de datos}
+  (muchos cables USB-C baratos, pensados solo para cargar dispositivos, no
+  incluyen los hilos necesarios para transmitir datos; esto es una causa de
+  fallo extremadamente común y fácil de pasar por alto).
+  \item \textbf{Mantén pulsado} el botón \textbf{SW2 (BOOT)}, sin soltarlo
+  todavía.
+  \item Sin soltar SW2, \textbf{pulsa y suelta} el botón \textbf{SW1 (RESET)}.
+  Esto reinicia el chip mientras el pin de BOOT sigue forzado a su estado activo.
+  \item \textbf{Suelta} SW2 (BOOT). La placa queda ahora lista para recibir
+  firmware nuevo, y permanecerá en este estado hasta que se vuelva a reiniciar o
+  desconectar la alimentación.
+\end{enumerate}
+
+\begin{notabox}[Por qué funciona esta secuencia]
+El pin GPIO0 (al que está conectado SW2, según el mapa de pines del Capítulo~3)
+es leído por el propio chip \textbf{justo en el instante en que se reinicia}. Si
+en ese preciso instante el pin está en su estado activo (botón pulsado = GPIO0 a
+0\,voltios), el bootloader de fábrica del ESP32-S3 interpreta esa condición como
+``mantente a la espera de recibir un programa nuevo'' en lugar de ``arranca el
+firmware ya instalado''. Por eso el orden de los botones importa: primero se fija
+el estado de BOOT, y \emph{después} se provoca el reinicio con RESET, nunca al
+revés.
+\end{notabox}
+
+\section{Método 1: instalador web (MarauderInstaller)}
+
+El proyecto \emph{JustCallMeKoko} ofrece un instalador web oficial que utiliza la
+tecnología \textbf{WebSerial} del navegador: una API moderna que permite a una
+página web comunicarse directamente con un puerto serie del ordenador, sin
+necesidad de instalar Python ni herramientas de consola.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\textwidth]{images/marauder_installer.png}
+  \caption{Pantalla inicial de \texttt{MarauderInstaller} mostrando las opciones \emph{Catalog firmware} y \emph{Custom application .bin}.}
+\end{figure}
+
+\begin{enumerate}
+  \item Abre \textbf{Google Chrome} o \textbf{Microsoft Edge} (a fecha de este
+  manual, Firefox y Safari no implementan la API WebSerial necesaria).
+  \item Entra en \url{https://justcallmekoko.github.io/MarauderInstaller/}.
+  \item En el paso inicial (\textbf{\emph{Choose a firmware source}}), selecciona
+  \textbf{\emph{Custom application .bin}} para cargar el binario optimizado de tu placa
+  y pulsa \textbf{\emph{Continue}}.
+  \item En el paso \textbf{\texttt{1. FIRMWARE}}, elige el chip \textbf{\texttt{ESP32-S3}},
+  el perfil de particiones \textbf{\texttt{min\_spiffs}} (Flash 4\,MB) y selecciona el
+  archivo \texttt{Release\_Flipper\_Killer/esp32\_marauder.ino.bin}.
+  \item En el paso \textbf{\texttt{2. INSTALL}}, pulsa \textbf{\emph{Install / Connect}},
+  elige el puerto serie de tu placa en la ventana emergente (\texttt{COMx} en Windows o
+  \texttt{/dev/ttyACMx} en Linux/macOS) y pulsa \textbf{\emph{Conectar}}.
+  \item Espera a que el asistente complete los pasos (\texttt{3. DATA} y \texttt{4. REVIEW})
+  hasta el 100\,\% y pulsa \textbf{SW1 (RESET)} para arrancar.
+\end{enumerate}
+
+\begin{avisobox}[\emph{Catalog firmware} frente a \emph{Custom application .bin}]
+La opción \textbf{\emph{Catalog firmware}} de MarauderInstaller instala la
+\textbf{versión oficial genérica} de ESP32Marauder, útil para pruebas básicas pero
+que \textbf{no incluye} las funciones exclusivas de esta PCB: \texttt{DualSerial},
+\texttt{MobileAP} en \texttt{192.168.4.1}, el mapeo de la microSD en los GPIO~10--13 ni
+el LED de estado en el GPIO~4. Para conservar todas esas mejoras desde el navegador,
+usa siempre \textbf{\emph{Custom application .bin}} con el archivo de
+\texttt{Release\_Flipper\_Killer/}, o bien el Método~2 con \texttt{esptool}.
+\end{avisobox}
+
+\section{Método 2: flasheo de la imagen personalizada con \texttt{esptool}}
+
+\begin{definicionbox}[esptool]
+\textbf{esptool} es una herramienta de código abierto, escrita en Python y
+mantenida por Espressif, que permite comunicarse con el bootloader de los chips
+ESP32 desde la línea de comandos: grabar firmware, leer la memoria Flash, cambiar
+ciertos parámetros de configuración, etc. Es la herramienta que, por debajo,
+utilizan también muchos instaladores web y entornos gráficos.
+\end{definicionbox}
+
+\subsection{Instalación de esptool}
+
+Al estar escrito en Python, se instala mediante el gestor de paquetes de Python,
+\texttt{pip}, con el siguiente comando (debe ejecutarse en una terminal, con
+Python ya instalado en el sistema):
+
+\begin{lstlisting}
+pip install esptool
+\end{lstlisting}
+
+\subsection{Comando de flasheo (imagen combinada)}
+
+El repositorio de esta placa distribuye una compilación lista para grabar llamada
+\textbf{\texttt{Release\_Flipper\_Killer}}. Si dicha compilación se distribuye
+como una única ``imagen combinada'' (\emph{merged binary}, que ya incluye el
+bootloader, la tabla de particiones y el programa principal en un solo archivo),
+el comando es el siguiente --- recordando sustituir \texttt{COMx} por el puerto
+real de tu sistema, siguiendo el mismo criterio que en el instalador web:
+
+\begin{lstlisting}
+esptool --chip esp32s3 --port COMx --baud 921600 \
+  --before default_reset --after hard_reset \
+  write_flash -z --flash-mode dio --flash-freq 80m \
+  --flash-size 4MB \
+  0x0 Release_Flipper_Killer/esp32_marauder.ino.merged.bin
+\end{lstlisting}
+
+\subsection{Comando de flasheo (particiones individuales)}
+
+Alternativamente, si se prefiere grabar cada partición por separado --algo útil,
+por ejemplo, si solo se quiere actualizar el programa principal sin tocar el
+bootloader-- se usan las direcciones de memoria definidas en el archivo
+\texttt{flash\_args} del propio proyecto:
+
+\begin{lstlisting}
+esptool --chip esp32s3 --port COMx --baud 921600 \
+  --before default_reset --after hard_reset \
+  write_flash -z --flash-mode dio --flash-freq 80m \
+  --flash-size 4MB \
+  0x0      Release_Flipper_Killer/esp32_marauder.ino.bootloader.bin \
+  0x8000   Release_Flipper_Killer/esp32_marauder.ino.partitions.bin \
+  0xe000   Release_Flipper_Killer/boot_app0.bin \
+  0x10000  Release_Flipper_Killer/esp32_marauder.ino.bin
+\end{lstlisting}
+
+\begin{notabox}[Entendiendo cada parámetro del comando]
+\begin{itemize}
+  \item \texttt{-{}-chip esp32s3}: indica a esptool con qué familia de chip está
+  tratando, para usar el protocolo de comunicación correcto.
+  \item \texttt{-{}-port COMx}: el puerto serie virtual, exactamente el mismo
+  concepto que vimos en el Capítulo~1.
+  \item \texttt{-{}-baud 921600}: la velocidad de transferencia \emph{durante el
+  propio proceso de flasheo} (no confundir con los 115200 baudios de la consola
+  una vez el firmware ya está arrancado); una velocidad más alta hace que la
+  grabación sea más rápida.
+  \item \texttt{write\_flash}: la orden concreta de esptool que graba datos en la
+  memoria Flash.
+  \item \texttt{-{}-flash-mode dio} / \texttt{-{}-flash-freq 80m} /
+  \texttt{-{}-flash-size 4MB}: parámetros técnicos sobre cómo está organizada
+  físicamente la memoria Flash del módulo, para que el chip pueda leerla
+  correctamente una vez grabada.
+  \item Las direcciones como \texttt{0x0}, \texttt{0x8000} o \texttt{0x10000} son
+  posiciones de memoria (en hexadecimal) donde debe colocarse cada archivo: el
+  bootloader siempre empieza en la dirección \texttt{0x0}, y cada partición
+  posterior tiene su hueco reservado.
+\end{itemize}
+\end{notabox}
+
+\section{Confirmación visual de arranque correcto}
+
+Tras el flasheo, al reiniciar la placa (ya sea automáticamente o pulsando
+SW1/RESET), el \textbf{LED verde LED1} (conectado al GPIO~4, según vimos en el
+mapa de pines) \textbf{parpadeará 3 veces rápidas} (aproximadamente 80\,ms cada
+parpadeo). Esta señal visual confirma que el firmware personalizado ha arrancado
+correctamente y que el microcontrolador ha superado su proceso de inicialización.
+Si no se observa este parpadeo, conviene repetir el proceso de flasheo o consultar
+la tabla de solución de problemas del Capítulo~7.
+
+\section{Los tres modos de operación, en resumen}
+
+Una vez instalado el firmware, la placa puede funcionar en cualquiera de estos
+tres modos, que ya conocemos de los capítulos anteriores:
+
+\begin{enumerate}
+  \item \textbf{Modo Standalone con el móvil (MobileAP)}: alimenta la placa por
+  USB-C (desde un cargador o powerbank, sin ordenador) y mantén pulsado SW2
+  (BOOT) más de 1,2\,s, o ejecuta el comando \texttt{mobileap on}. Conéctate
+  desde el móvil a la red Wi-Fi \texttt{FlipperKiller-AP} (contraseña de fábrica:
+  \texttt{flipperkiller}) y abre \texttt{http://192.168.4.1} en el navegador.
+  Para apagarlo, repite la pulsación larga de SW2 o ejecuta \texttt{mobileap off}.
+  \item \textbf{Modo Flipper Zero (UART)}: acopla la placa en el conector GPIO
+  (J2) del Flipper Zero y abre la aplicación \emph{ESP32 WiFi Marauder}, dentro
+  del menú \emph{Apps~$\to$~GPIO} del propio Flipper.
+  \item \textbf{Modo consola PC (USB-C)}: conecta la placa al ordenador y abre un
+  programa de terminal serie (PuTTY en Windows, el Monitor Serie del IDE de
+  Arduino, o el comando \texttt{screen} en Linux/macOS) configurado a
+  \textbf{115200 baudios}.
+\end{enumerate}
+
+\begin{avisobox}[Cambia la contraseña por defecto antes de un uso prolongado]
+Como se mencionó en el capítulo anterior, la contraseña \texttt{flipperkiller} de
+la red \texttt{FlipperKiller-AP} es pública y conocida por cualquiera que consulte
+este mismo manual. Para sesiones puntuales de laboratorio no supone un riesgo
+relevante si se apaga el modo MobileAP al terminar, pero si vas a dejar la placa
+funcionando en modo autónomo durante un periodo prolongado, cambia esta
+contraseña por una propia siguiendo las instrucciones de configuración del
+firmware.
+\end{avisobox}
+
+\section{Resumen visual del capítulo}
+
+\begin{center}
+\begin{tabular}{@{}p{3.6cm}p{10.1cm}@{}}
+\toprule
+\textbf{Elemento} & \textbf{En una frase} \\
+\midrule
+Modo bootloader & SW2 pulsado + SW1 (reset) + soltar SW2: deja el chip listo para flashear. \\
+MarauderInstaller & Instalador web oficial, vía WebSerial, con el firmware genérico. \\
+esptool & Herramienta de línea de comandos para grabar la imagen personalizada. \\
+Imagen combinada & Un único archivo \texttt{.merged.bin} con todo incluido. \\
+Particiones individuales & Bootloader, tabla de particiones y programa, cada uno en su dirección. \\
+LED1 (GPIO4) & 3 parpadeos rápidos = arranque correcto del firmware. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Con el firmware ya instalado y funcionando, en el siguiente capítulo pondremos en
+práctica todo lo aprendido mediante una serie de talleres educativos de
+laboratorio.
+\chapter{Talleres educativos de laboratorio (DevSecOps)}
+
+Llegamos a la parte práctica del manual. Cada uno de los siguientes talleres está
+diseñado para \textbf{observar y comprender} un comportamiento concreto de las
+redes inalámbricas, apoyándonos en todo lo explicado en los Capítulos~2 y~3. Antes
+de empezar, es imprescindible preparar correctamente el entorno.
+
+\begin{avisobox}[Preparación obligatoria del laboratorio]
+\begin{itemize}
+  \item Utiliza \textbf{tu propio router de pruebas}, o el punto de acceso de un
+  segundo dispositivo de tu propiedad (por ejemplo, el ``punto de acceso
+  compartido'' de un móvil que también sea tuyo). \textbf{Nunca} apuntes estos
+  talleres hacia redes de terceros sin autorización expresa y por escrito.
+  \item Inserta una tarjeta \textbf{microSD formateada en FAT32} \textbf{antes}
+  de encender la placa, para los talleres que requieren guardar capturas.
+  \item Ejecuta siempre el comando \texttt{stopscan} antes de cambiar de taller,
+  de apagar el modo MobileAP o de extraer la tarjeta microSD (ver la ``regla de
+  oro'' del Capítulo~7).
+  \item Ten presente en todo momento el principio del Capítulo~2: estos talleres
+  son de \textbf{escucha pasiva}. No se está enviando nada hacia dispositivos de
+  terceros, ni se intenta acceder a ninguna red sin permiso.
+\end{itemize}
+\end{avisobox}
+
+\section{Taller 1: inventario Wi-Fi, canales y cifrado}
+
+\subsection{Objetivo}
+
+Comprender cómo anuncian su presencia los puntos de acceso (los frames
+\emph{Beacon} que vimos en el Capítulo~2) y auditar la configuración básica de tu
+propia red de pruebas: en qué canal emite y qué tipo de cifrado utiliza.
+
+\subsection{Comandos}
+
+\begin{lstlisting}
+scanap
+# Espera 10-15 segundos y detén el escaneo:
+stopscan
+list -a
+\end{lstlisting}
+
+\subsection{Qué está ocurriendo técnicamente}
+
+El comando \texttt{scanap} pone la radio Wi-Fi de la placa en \textbf{modo
+monitor} (ver Capítulo~2) y la hace recorrer secuencialmente los distintos
+canales, escuchando los frames Beacon que cualquier punto de acceso cercano esté
+emitiendo de forma periódica. El comando \texttt{list -a} (``\emph{list access
+points}'') muestra el inventario recopilado: una tabla con, típicamente, el BSSID,
+el SSID, el canal y el tipo de cifrado de cada red detectada.
+
+\subsection{Qué analizar}
+
+\begin{itemize}
+  \item \textbf{Canal}: verifica que tu router de pruebas opera en un
+  \textbf{canal sin solapamiento} (1, 6 u 11 en la banda de 2,4\,GHz, como
+  explicamos en el Capítulo~2). Si tu router está configurado en modo automático,
+  es posible que lo haya elegido él mismo; si está en un canal distinto a esos
+  tres, puede que esté sufriendo (o provocando) interferencias con redes vecinas.
+  \item \textbf{Intensidad de señal (RSSI)}: un valor más cercano a 0 (por
+  ejemplo, $-40$\,dBm) indica una señal más fuerte que un valor más alejado de 0
+  (por ejemplo, $-85$\,dBm). Esto te permite entender cómo varía la cobertura de
+  tu propia red según la distancia y los obstáculos.
+  \item \textbf{Cifrado}: confirma que el cifrado activo en tu red de pruebas sea
+  \textbf{WPA2-AES o WPA3} y nunca WEP, siguiendo lo explicado en el Capítulo~2
+  sobre por qué WEP se considera obsoleto e inseguro.
+\end{itemize}
+
+\begin{consejobox}[Por qué este taller importa, más allá del propio ejercicio]
+Este mismo tipo de inventario pasivo es exactamente lo que hace un profesional de
+ciberseguridad cuando realiza una auditoría inalámbrica \textbf{autorizada} de la
+red de una empresa: comprobar que no existan puntos de acceso con cifrado débil u
+obsoleto, detectar posibles \emph{puntos de acceso no autorizados} (``rogue APs'')
+conectados a la red corporativa sin permiso del departamento de TI, y verificar
+que la configuración de canales minimiza interferencias. Aprenderlo primero en tu
+propia red de pruebas es el paso previo imprescindible antes de participar en
+cualquier auditoría real y autorizada.
+\end{consejobox}
+
+\section{Taller 2: estaciones y Probe Requests}
+
+\subsection{Objetivo}
+
+Observar cómo los dispositivos cliente (``estaciones'', en la terminología
+802.11) buscan redes conocidas mediante Probe Requests, y entender por qué es tan
+importante la aleatorización de direcciones MAC que introdujimos en el
+Capítulo~2.
+
+\subsection{Comandos}
+
+\begin{lstlisting}
+channel -s 6
+sniffbeacon
+# O, para descubrir estaciones asociadas en ese canal:
+scansta
+stopscan
+\end{lstlisting}
+
+\subsection{Qué está ocurriendo técnicamente}
+
+El comando \texttt{channel -s 6} fija la radio en un único canal (en este
+ejemplo, el 6), en lugar de recorrerlos todos como hacía \texttt{scanap}: esto es
+necesario porque, para capturar correctamente los frames de un dispositivo
+concreto, conviene quedarse ``escuchando'' en el mismo canal donde ese
+dispositivo está transmitiendo. El comando \texttt{sniffbeacon} captura tanto los
+beacons de los puntos de acceso como los Probe Requests/Responses visibles en ese
+canal, mientras que \texttt{scansta} se centra específicamente en identificar
+\textbf{estaciones} (dispositivos cliente) asociadas a los puntos de acceso
+detectados.
+
+\subsection{Qué observar}
+
+Si enciendes el Wi-Fi de tu propio móvil cerca de la placa (sin necesidad de
+conectarlo a ninguna red), deberías empezar a ver Probe Requests apareciendo en la
+consola. Fíjate en dos cosas:
+
+\begin{itemize}
+  \item La \textbf{dirección MAC de origen} de esos Probe Requests: en un
+  dispositivo moderno con la aleatorización de MAC activada (el comportamiento
+  por defecto en iOS y Android actuales), esta dirección \textbf{cambiará cada
+  vez que el dispositivo vuelva a escanear}, en lugar de mostrar siempre la
+  misma dirección MAC de fábrica.
+  \item Si tu móvil tiene redes guardadas y las ``probea'' activamente (cada vez
+  son menos los sistemas operativos que lo hacen por defecto, precisamente por
+  motivos de privacidad), es posible ver el SSID de esas redes en el contenido
+  del propio Probe Request.
+\end{itemize}
+
+\begin{consejobox}[La lección de privacidad de este taller]
+Este taller permite \textbf{comprobar en primera persona} por qué los fabricantes
+de sistemas operativos móviles introdujeron la aleatorización de MAC: sin ella,
+cualquier punto de observación pasivo (como esta misma placa) podría, en teoría,
+construir un historial de qué dispositivo (identificado por su MAC real) ha
+pasado por un lugar y cuándo, simplemente por la emisión pasiva de sus Probe
+Requests, \textbf{sin que el dispositivo se conectara a nada}. Entender esto es
+clave tanto para valorar las protecciones de privacidad de tu propio teléfono,
+como para diseñar sistemas de detección de presencia (por ejemplo, en marketing
+de tiendas físicas) que respeten la privacidad de las personas.
+\end{consejobox}
+
+\section{Taller 3: monitorización defensiva WIDS (\texttt{sniffdeauth})}
+
+\subsection{Objetivo}
+
+Entender cómo un sistema \textbf{WIDS/WIPS} (\emph{Wireless Intrusion
+Detection/Prevention System}, sistema de detección o prevención de intrusiones
+inalámbricas) detecta tramas de desautenticación anómalas, y por qué es tan
+importante activar \textbf{802.11w (PMF)}, tal y como explicamos en el
+Capítulo~2.
+
+\begin{definicionbox}[WIDS/WIPS]
+Un \textbf{WIDS} es un sistema (hardware, software, o ambos) que monitoriza de
+forma continua el espectro Wi-Fi en busca de actividad anómala: puntos de acceso
+no autorizados, patrones de tráfico sospechosos, o un volumen inusualmente alto de
+frames de gestión como los de desautenticación. Un \textbf{WIPS} añade, además,
+capacidades para \textbf{reaccionar} automáticamente ante esas anomalías (por
+ejemplo, alertando al equipo de seguridad o, en sistemas más avanzados,
+bloqueando activamente ciertos dispositivos).
+\end{definicionbox}
+
+\subsection{Comandos}
+
+\begin{lstlisting}
+channel -s 6
+sniffdeauth
+# Observa la consola mientras reconectas tu propio dispositivo de pruebas
+stopscan
+\end{lstlisting}
+
+\subsection{Qué está ocurriendo técnicamente}
+
+El comando \texttt{sniffdeauth} pone la placa a escuchar, de forma puramente
+pasiva, específicamente los frames de \textbf{desautenticación} y
+\textbf{desasociación} que se emitan en el canal seleccionado. Esta funcionalidad
+replica exactamente el primer componente de cualquier sistema WIDS comercial: la
+\textbf{detección}.
+
+\subsection{Cómo generar actividad legítima para observar}
+
+Para ver esta funcionalidad en acción sin necesidad de ninguna herramienta
+ofensiva, basta con provocar una desconexión \textbf{normal} en tu propio
+dispositivo: por ejemplo, desactivando y reactivando el Wi-Fi de tu móvil, o
+alejándote y acercándote al punto de acceso. Cuando un dispositivo se desconecta
+de una red, suele intercambiarse un frame de desautenticación o desasociación
+legítimo como parte de ese proceso normal, y deberías verlo reflejado en la
+consola de la placa.
+
+\begin{notabox}[Por qué un WIDS necesita entender el contexto, no solo contar frames]
+Un único frame de desautenticación no es, por sí mismo, señal de ningún ataque:
+es un mecanismo completamente legítimo del protocolo 802.11, usado continuamente
+en condiciones normales (por ejemplo, cuando un router se reinicia o un
+dispositivo se aleja de cobertura). Lo que un WIDS real analiza es el
+\textbf{patrón}: una ráfaga inusualmente alta de frames de desautenticación
+dirigidos a múltiples clientes en un periodo muy corto de tiempo, procedentes de
+una dirección de origen que \emph{dice} ser el punto de acceso legítimo pero sin
+la autenticación criptográfica que debería acompañar a ese frame si PMF está
+activo, es la señal de alarma típica. Este taller te permite observar el
+\textbf{mecanismo de detección en sí}, que es idéntico tanto si el origen de los
+frames es legítimo como si no lo fuera.
+\end{notabox}
+
+\subsection{La defensa real: activar 802.11w / PMF}
+
+Como vimos en el Capítulo~2, la vulnerabilidad estructural que hace posible
+falsificar frames de desautenticación es la \textbf{falta de autenticación} de
+los frames de gestión en las versiones más antiguas del estándar 802.11. La
+defensa directa es activar \textbf{Protected Management Frames (802.11w)} en la
+configuración de tu propio router de pruebas, si el fabricante lo permite
+(normalmente dentro de las opciones avanzadas de seguridad Wi-Fi, a veces
+etiquetado simplemente como ``PMF'' con las opciones ``Desactivado'',
+``Opcional'' u ``Obligatorio'').
+
+\begin{consejobox}[Checklist defensivo de este taller]
+\begin{itemize}
+  \item Comprueba si tu router de pruebas ofrece la opción PMF/802.11w en su
+  panel de configuración.
+  \item Si existe, actívala en modo ``Obligatorio'' siempre que todos tus
+  dispositivos clientes sean compatibles (la inmensa mayoría de equipos
+  fabricados desde aproximadamente 2018 en adelante lo son).
+  \item Repite el taller con PMF activado: deberías notar que, aunque la
+  placa siga pudiendo \textbf{observar} tráfico de gestión, cualquier intento
+  --en un entorno de pruebas controlado y por personal autorizado-- de
+  desautenticación falsificada dejaría de tener efecto sobre los clientes,
+  precisamente porque estos rechazarían frames no autenticados correctamente.
+\end{itemize}
+\end{consejobox}
+
+\section{Resumen visual de los talleres 1 a 3}
+
+\begin{center}
+\begin{tabular}{@{}p{2.1cm}p{4.6cm}p{6.9cm}@{}}
+\toprule
+\textbf{Taller} & \textbf{Comandos clave} & \textbf{Qué aprendemos} \\
+\midrule
+1. Inventario Wi-Fi & \texttt{scanap}, \texttt{stopscan}, \texttt{list -a} & Leer beacons: canal, SSID, BSSID y tipo de cifrado de una red. \\
+2. Estaciones y Probes & \texttt{channel -s}, \texttt{sniffbeacon}, \texttt{scansta} & Observar Probe Requests y la aleatorización de direcciones MAC. \\
+3. WIDS defensivo & \texttt{channel -s}, \texttt{sniffdeauth} & Detectar (nunca generar) frames de desautenticación; por qué PMF protege. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+En el siguiente capítulo completaremos los talleres de laboratorio con la captura
+de tráfico a disco (.pcap) y su análisis en Wireshark, además del inventario
+pasivo de dispositivos Bluetooth Low Energy.
+\section{Taller 4: captura .pcap en microSD y análisis en Wireshark}
+
+\subsection{Objetivo}
+
+Inspeccionar tramas 802.11 reales para consolidar, con un caso práctico, todo lo
+aprendido sobre los distintos tipos de frames en el Capítulo~2.
+
+\subsection{Comandos}
+
+\begin{lstlisting}
+channel -s 6
+sniffraw
+# Deja capturar unos segundos y cierra siempre el archivo con stopscan:
+stopscan
+\end{lstlisting}
+
+\subsection{Qué está ocurriendo técnicamente}
+
+El comando \texttt{sniffraw} activa una captura \textbf{en bruto} (``raw''): en
+lugar de solo contar o mostrar un resumen de los frames vistos, guarda
+\textbf{el contenido completo} de cada paquete capturado en un archivo con
+formato \textbf{.pcap} (ver Capítulo~2) directamente en la tarjeta microSD
+insertada en el conector J\_SD1.
+
+\begin{avisobox}[Por qué \texttt{stopscan} es obligatorio antes de retirar la microSD]
+Mientras la captura está en marcha, el firmware mantiene el archivo .pcap
+\textbf{abierto} para poder ir añadiendo nuevos paquetes a medida que llegan. El
+comando \texttt{stopscan} es el que le indica al firmware que debe \textbf{cerrar
+correctamente} ese archivo, de la misma manera que un ordenador necesita
+``expulsar'' de forma segura una memoria USB antes de desconectarla. Si retiras la
+tarjeta microSD mientras la captura sigue activa, es muy probable que el archivo
+.pcap quede corrupto y no se pueda abrir después en Wireshark. Esta es,
+precisamente, la ``regla de oro'' que recogeremos también en el Capítulo~7.
+\end{avisobox}
+
+\subsection{Análisis en Wireshark}
+
+\begin{definicionbox}[Wireshark]
+\textbf{Wireshark} es un analizador de protocolos de red de código abierto y
+gratuito, disponible para Windows, macOS y Linux, que permite abrir archivos
+.pcap y examinar \textbf{cada paquete capturado} con todo detalle: sus cabeceras,
+sus campos, y aplicar \textbf{filtros} para quedarte solo con el tipo de tráfico
+que te interesa estudiar.
+\end{definicionbox}
+
+Tras extraer la tarjeta microSD del lector y copiar el archivo .pcap generado a tu
+ordenador, ábrelo en Wireshark y prueba los siguientes filtros educativos, cada
+uno de los cuales corresponde a un concepto que ya conocemos del Capítulo~2:
+
+\begin{itemize}
+  \item \texttt{wlan.fc.type\_subtype == 0x08}: muestra únicamente los frames
+  \textbf{Beacon} de tu propio router de pruebas. Observa cómo se repiten de
+  forma periódica, cada aproximadamente 100\,ms en la configuración por defecto
+  de la mayoría de routers.
+  \item \texttt{wlan.fc.type\_subtype == 0x04}: muestra los \textbf{Probe
+  Request}, el mismo tipo de tráfico que observamos en vivo en el Taller~2, ahora
+  disponible para un análisis detallado, campo a campo.
+  \item \texttt{eapol}: muestra el \textbf{intercambio de autenticación WPA2}
+  (el llamado ``4-way handshake'' de cuatro mensajes), sin que esto exponga en
+  ningún momento la contraseña de la red en texto plano --- el protocolo está
+  diseñado precisamente para que ese intercambio no revele la clave, solo
+  permita a ambas partes demostrar que la conocen.
+\end{itemize}
+
+\begin{consejobox}[Qué mirar en cada frame dentro de Wireshark]
+Al seleccionar cualquier frame en Wireshark, el panel central despliega su
+estructura por capas (ver la analogía de capas del Capítulo~2): la capa de radio
+(información física como el canal y la potencia de la señal), la cabecera 802.11
+(con las direcciones MAC de origen, destino y BSSID) y, si corresponde, el
+contenido específico de ese tipo de frame. Practica identificando el BSSID de tu
+propio router de pruebas en la cabecera de sus beacons, y compáralo con el
+registrado en el Taller~1.
+\end{consejobox}
+
+\section{Taller 5: inventario pasivo BLE (IoT propio)}
+
+\subsection{Objetivo}
+
+Identificar qué dispositivos Bluetooth Low Energy propios emiten anuncios
+(\emph{advertising}, ver Capítulo~2) sin cifrar, y comprobar cuáles de ellos
+rotan su dirección para proteger la privacidad de su usuario, exactamente el
+mismo principio que estudiamos con las direcciones MAC Wi-Fi en el Taller~2, pero
+aplicado ahora a Bluetooth.
+
+\subsection{Comandos}
+
+\begin{lstlisting}
+sniffbt
+stopscan
+list -b
+\end{lstlisting}
+
+\subsection{Qué está ocurriendo técnicamente}
+
+El comando \texttt{sniffbt} activa el receptor Bluetooth Low Energy de la placa
+para capturar, de forma pasiva, los paquetes de \emph{advertising} emitidos por
+cualquier dispositivo BLE cercano. El comando \texttt{list -b} (``\emph{list
+Bluetooth}'') muestra el inventario recopilado de dispositivos detectados.
+
+\subsection{Qué observar}
+
+Enciende, uno por uno, distintos dispositivos BLE que tengas disponibles: unos
+auriculares inalámbricos, una pulsera o reloj inteligente, una báscula conectada,
+un sensor de temperatura, etc. Para cada uno, observa:
+
+\begin{itemize}
+  \item Si el \textbf{nombre del dispositivo} aparece en claro en su anuncio
+  (muchos fabricantes incluyen un nombre reconocible, como ``MiBand7'' o
+  ``Galaxy Buds''), lo cual puede revelar qué modelo exacto de dispositivo --y,
+  por extensión, a veces del usuario-- está cerca.
+  \item Si la \textbf{dirección BLE} de ese dispositivo permanece siempre igual
+  entre encendidos sucesivos, o si --como vimos con las MAC de Wi-Fi en el
+  Taller~2-- \textbf{rota de forma aleatoria}, dificultando su seguimiento a lo
+  largo del tiempo.
+\end{itemize}
+
+\begin{consejobox}[Aplicación práctica: tu propio inventario de IoT doméstico]
+Este taller tiene una utilidad muy directa más allá del aprendizaje teórico:
+puedes usarlo para hacer un \textbf{inventario real de los dispositivos BLE
+activos en tu propio hogar}, algo recomendable desde el punto de vista de
+seguridad doméstica. Es habitual descubrir dispositivos IoT olvidados (un antiguo
+sensor, una bombilla inteligente que ya no usas) que siguen anunciándose
+activamente por BLE sin que el usuario sea consciente de ello. Detectarlos es el
+primer paso para decidir si conviene apagarlos, actualizarlos o retirarlos de la
+red definitivamente.
+\end{consejobox}
+
+\section{Resumen visual de los talleres 4 y 5}
+
+\begin{center}
+\begin{tabular}{@{}p{2.1cm}p{4.6cm}p{6.9cm}@{}}
+\toprule
+\textbf{Taller} & \textbf{Comandos clave} & \textbf{Qué aprendemos} \\
+\midrule
+4. Captura .pcap & \texttt{sniffraw}, \texttt{stopscan} & Guardar tráfico real y analizarlo en Wireshark con filtros concretos. \\
+5. Inventario BLE & \texttt{sniffbt}, \texttt{list -b} & Detectar dispositivos IoT propios y su (falta de) rotación de dirección. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Con los cinco talleres completados, en el último capítulo recogemos las buenas
+prácticas generales de uso de la placa, una guía de solución de problemas
+habituales y un glosario completo de todos los términos técnicos empleados a lo
+largo del manual.
+\chapter{Buenas prácticas, solución de problemas y glosario}
+
+\section{La regla de oro}
+
+\begin{avisobox}[Regla de oro]
+Ejecuta siempre \texttt{stopscan} antes de cambiar de modo, apagar
+\texttt{MobileAP} o extraer la tarjeta microSD. Así evitarás saturar la radio
+Wi-Fi con un escaneo que sigue corriendo de fondo, o corromper archivos .pcap que
+el firmware todavía tenga abiertos para escritura, tal y como explicamos en el
+Taller~4.
+\end{avisobox}
+
+\section{Buenas prácticas generales de uso}
+
+Recopilamos aquí, a modo de checklist, las prácticas recomendadas que hemos ido
+introduciendo a lo largo del manual:
+
+\begin{itemize}
+  \item \textbf{Usa siempre un entorno propio y autorizado}: tu propio router, tu
+  propio punto de acceso móvil, tus propios dispositivos BLE. Nunca apuntes estas
+  herramientas hacia redes o dispositivos de terceros sin autorización expresa y
+  por escrito del propietario (ver el aviso legal de la portada).
+  \item \textbf{Usa siempre un cable USB-C de datos}, no uno exclusivamente de
+  carga, al flashear o al usar la consola por USB.
+  \item \textbf{Formatea la microSD en FAT32 antes de encender la placa}, nunca
+  en caliente con la placa ya funcionando.
+  \item \textbf{Cierra siempre las capturas con \texttt{stopscan}} antes de
+  cualquier cambio de modo o de retirar la tarjeta microSD.
+  \item \textbf{Cambia la contraseña por defecto} de la red \texttt{MobileAP} si
+  vas a dejarla activa de forma prolongada, y apágala (\texttt{mobileap off}) en
+  cuanto termines una sesión de trabajo.
+  \item \textbf{Verifica la alineación completa del conector J2} antes de dar por
+  sentado que hay un fallo de software, cuando trabajes en modo Flipper Zero.
+  \item \textbf{Activa PMF (802.11w)} en tu propio router de pruebas siempre que
+  sea compatible, como defensa estructural frente a frames de gestión
+  falsificados.
+  \item \textbf{Documenta tus hallazgos}: si vas a usar este tipo de
+  herramientas en un contexto profesional de auditoría autorizada, lleva un
+  registro claro de qué se ha analizado, cuándo y con qué autorización, igual que
+  haría cualquier auditor de seguridad responsable.
+\end{itemize}
+
+\section{Guía de solución de problemas}
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.3cm}p{4.0cm}p{5.5cm}@{}}
+\toprule
+\textbf{Síntoma} & \textbf{Causa probable} & \textbf{Solución} \\
+\midrule
+El PC no detecta el puerto COM & Cable solo de carga, o falta entrar en modo bootloader & Usa un cable USB-C de datos; mantén SW2 (BOOT) y pulsa SW1 (RESET) según el procedimiento del Capítulo~5. \\
+SW2 no activa \texttt{MobileAP} & Pulsación demasiado corta & Mantén pulsado SW2 durante más de 1,2 segundos, sin soltarlo antes. \\
+\texttt{Failed to mount SD Card} & Tarjeta sin formato FAT32, o insertada en caliente & Formatea la tarjeta en FAT32 e insértala siempre antes de encender la placa. \\
+\texttt{192.168.4.1} no carga en el móvil & Los datos móviles activos interfieren, al no haber salida a Internet por esa red & Desactiva temporalmente los datos móviles tras conectarte a \texttt{FlipperKiller-AP}. \\
+Sin respuesta en el Flipper Zero & Mala alineación en el conector J2 & Verifica el encaje completo de J2 y confirma que la velocidad configurada sea 115200 baudios. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Cómo seguir aprendiendo}
+
+Este manual es una introducción. Para quien quiera profundizar de forma
+estructurada y ética, estos son los siguientes pasos naturales:
+
+\begin{itemize}
+  \item \textbf{Estudiar el estándar IEEE 802.11} en mayor profundidad, más allá
+  de los frames de gestión que hemos tratado aquí: frames de datos, mecanismos de
+  control de acceso al medio (CSMA/CA), y las extensiones más recientes como
+  Wi-Fi 6 (802.11ax).
+  \item \textbf{Practicar con Wireshark} sobre capturas propias cada vez más
+  variadas: tráfico de tu propia red doméstica, de tu propio laboratorio, o
+  conjuntos de capturas públicas publicados con fines pedagógicos por la propia
+  comunidad de Wireshark.
+  \item \textbf{Aprender sobre criptografía aplicada a redes}: entender en
+  detalle el ``4-way handshake'' de WPA2, el funcionamiento de SAE en WPA3, y los
+  principios generales de autenticación y cifrado simétrico/asimétrico.
+  \item \textbf{Formarse en marcos éticos y legales de la ciberseguridad}:
+  certificaciones como las que exigen un código ético explícito (por ejemplo,
+  las orientadas a pruebas de penetración autorizadas), y la normativa aplicable
+  en tu país sobre protección de datos y delitos informáticos.
+  \item \textbf{Unirse a comunidades DevSecOps} centradas en la integración de la
+  seguridad dentro del ciclo de vida del desarrollo de software e infraestructura,
+  para entender cómo este tipo de análisis de red encaja en un contexto
+  profesional más amplio.
+\end{itemize}
+
+\section{Glosario completo}
+
+A continuación se recogen, en orden alfabético y a modo de referencia rápida,
+todos los términos técnicos introducidos a lo largo del manual.
+
+\begin{description}
+  \item[802.11w / PMF] Extensión del estándar Wi-Fi que cifra y autentica los
+  frames de gestión, incluidos los de desautenticación, impidiendo que se
+  falsifiquen fácilmente. Ver Capítulo~2.
+  \item[AP (Access Point / Punto de acceso)] Dispositivo que crea una red Wi-Fi a
+  la que se conectan otros equipos. Ver Capítulo~2.
+  \item[Baudio] Unidad de velocidad de transmisión en comunicaciones serie, como
+  UART. Ver Capítulo~1.
+  \item[Beacon frame] Mensaje periódico que un punto de acceso emite para
+  anunciar su presencia. Ver Capítulo~2.
+  \item[BLE (Bluetooth Low Energy)] Variante de bajo consumo del Bluetooth,
+  usada en dispositivos IoT y wearables. Ver Capítulo~2.
+  \item[Bootloader] Programa inicial del microcontrolador que decide si arrancar
+  el firmware instalado o esperar uno nuevo. Ver Capítulo~1.
+  \item[BSSID] Dirección MAC única de un punto de acceso concreto. Ver
+  Capítulo~2.
+  \item[Buffer circular] Zona de memoria de tamaño fijo que sobrescribe los
+  datos más antiguos al llenarse. Ver Capítulo~4.
+  \item[Canal (Wi-Fi)] Porción del espectro de radio en la que opera una red
+  Wi-Fi; en 2,4\,GHz se recomiendan los canales 1, 6 y 11. Ver Capítulo~2.
+  \item[CS / Chip Select] Línea individual de un bus SPI que activa un
+  periférico concreto para comunicarse con él. Ver Capítulo~1.
+  \item[Deauthentication frame (deauth)] Frame de gestión que indica a un
+  cliente que debe desconectarse; históricamente falsificable sin PMF. Ver
+  Capítulo~2.
+  \item[Diodo (Schottky)] Componente que permite el paso de corriente en un
+  único sentido; usado en esta placa para combinar fuentes de alimentación de
+  forma segura. Ver Capítulo~3.
+  \item[DualSerial] Clase de software del firmware de esta placa que replica la
+  salida de consola a tres canales simultáneos. Ver Capítulo~4.
+  \item[esptool] Herramienta de línea de comandos para grabar firmware en chips
+  ESP32. Ver Capítulo~5.
+  \item[Flash (memoria)] Memoria permanente donde se almacena el firmware. Ver
+  Capítulo~1.
+  \item[Flashear] Grabar un programa nuevo en la memoria Flash de un
+  microcontrolador. Ver Capítulo~5.
+  \item[Firmware] Programa que controla directamente el hardware de un
+  dispositivo embebido. Mencionado en todo el manual.
+  \item[GPIO] Pin programable de entrada/salida de propósito general de un
+  microcontrolador. Ver Capítulo~1.
+  \item[MAC (dirección)] Identificador único de 48 bits de una interfaz de red.
+  Ver Capítulo~2.
+  \item[Modo bootloader] Estado especial en el que un chip espera recibir
+  firmware nuevo en lugar de arrancar el ya instalado. Ver Capítulos~1 y~5.
+  \item[Modo monitor] Modo de una tarjeta Wi-Fi en el que captura todo el
+  tráfico visible en un canal, no solo el dirigido a ella. Ver Capítulo~2.
+  \item[MobileAP] Modo en el que la propia placa crea su red Wi-Fi de control,
+  accesible en \texttt{http://192.168.4.1}. Ver Capítulo~4.
+  \item[OR-ing (alimentación)] Técnica de combinar varias fuentes de
+  alimentación mediante diodos para que ninguna interfiera con las demás. Ver
+  Capítulo~3.
+  \item[.pcap] Formato de archivo estándar para guardar capturas de tráfico de
+  red. Ver Capítulo~2.
+  \item[Probe Request / Response] Mensaje activo de un cliente preguntando por
+  redes conocidas, y la respuesta del punto de acceso correspondiente. Ver
+  Capítulo~2.
+  \item[PSRAM] Memoria RAM externa adicional, usada cuando la RAM interna del
+  chip no es suficiente. Ver Capítulo~1.
+  \item[RSSI] Indicador de la intensidad de la señal recibida, expresado
+  habitualmente en dBm. Ver Capítulo~6, Taller~1.
+  \item[SPI] Protocolo de comunicación de alta velocidad entre un
+  microcontrolador y varios periféricos compartiendo líneas comunes. Ver
+  Capítulo~1.
+  \item[SSID] Nombre legible de una red Wi-Fi. Ver Capítulo~2.
+  \item[UART] Protocolo de comunicación serie simple mediante dos líneas, TX y
+  RX. Ver Capítulo~1.
+  \item[WEP] Protocolo de cifrado Wi-Fi obsoleto e inseguro. Ver Capítulo~2.
+  \item[WIDS/WIPS] Sistema de detección (y, en su caso, prevención) de
+  intrusiones inalámbricas. Ver Capítulo~6, Taller~3.
+  \item[Wireshark] Analizador de protocolos de red de código abierto, usado
+  para examinar archivos .pcap. Ver Capítulo~6, Taller~4.
+  \item[WPA2 / WPA3] Protocolos modernos de cifrado del tráfico de datos Wi-Fi.
+  Ver Capítulo~2.
+\end{description}
+
+\section{Cierre}
+
+Hemos recorrido un camino completo: desde qué es un microcontrolador y cómo se
+comunica con sus periféricos, pasando por el lenguaje que hablan las redes Wi-Fi y
+Bluetooth, hasta el diseño eléctrico concreto de una placa real y los
+procedimientos prácticos para instalar su firmware y usarlo en cinco talleres de
+laboratorio. El hilo conductor de todo el manual ha sido siempre el mismo:
+entender \textbf{cómo} funcionan estas tecnologías es el primer paso --y el
+imprescindible-- para poder \textbf{protegerlas}, auditarlas de forma responsable,
+y usarlas exclusivamente en el marco de la ética y la legalidad que exige la
+profesión de la ciberseguridad.
+
+\begin{avisobox}[Recordatorio final]
+Todo lo descrito en este manual debe practicarse \textbf{únicamente} sobre redes,
+equipos y entornos propios, o con autorización expresa y por escrito del
+propietario de la infraestructura. El objetivo de este documento es exclusivamente
+formativo.
+\end{avisobox}
+
+\end{document}
