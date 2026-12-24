@@ -375,7 +375,7 @@ void CommandLine::runCommand(String input) {
       Serial.println(HELP_BT_SKIM_CMD);
     #endif
     Serial.println(HELP_BRIGHTNESS_CMD);
-    Serial.println(F("mobileap <on/off/status>"));
+    Serial.println(F("mobileap <on/off/status/burst on [seg]/burst off/burst status>"));
     Serial.println(HELP_FOOT);
     return;
   }
@@ -385,9 +385,23 @@ void CommandLine::runCommand(String input) {
     if (cmd_args.size() > 1 && cmd_args.get(1) == "on") {
       MobileAP.startAP();
     } else if (cmd_args.size() > 1 && cmd_args.get(1) == "off") {
-      MobileAP.stopAP();
+      MobileAP.stopAP(false);
+    } else if (cmd_args.size() > 1 && cmd_args.get(1) == "burst") {
+      if (cmd_args.size() > 2 && cmd_args.get(2) == "on") {
+        uint16_t dur = (cmd_args.size() > 3) ? (uint16_t)cmd_args.get(3).toInt() : 0;
+        MobileAP.setBurstEnabled(true, dur);
+      } else if (cmd_args.size() > 2 && cmd_args.get(2) == "off") {
+        MobileAP.setBurstEnabled(false, 0);
+      } else {
+        Serial.printf("MobileAP Burst: %s (%us)\r\n",
+                      MobileAP.isBurstEnabled() ? "ON" : "OFF",
+                      (unsigned)MobileAP.getBurstDuration());
+      }
     } else {
-      Serial.println(MobileAP.isActive() ? F("MobileAP is ACTIVE (192.168.4.1)") : F("MobileAP is OFF. Use 'mobileap on' or hold SW2 (BOOT) for 1.5s"));
+      Serial.printf("%s | Burst: %s (%us)\r\n",
+                    MobileAP.isActive() ? "MobileAP is ACTIVE (192.168.4.1)" : "MobileAP is OFF. Use 'mobileap on' or hold SW2 (BOOT) for 1.5s",
+                    MobileAP.isBurstEnabled() ? "ON" : "OFF",
+                    (unsigned)MobileAP.getBurstDuration());
     }
     return;
   }
@@ -402,8 +416,25 @@ void CommandLine::runCommand(String input) {
   }
 
   // Friendly alias for scanap / scansta -> scanall
-  if (cmd_args.get(0) == "scanap" || cmd_args.get(0) == "scansta") {
-    this->runCommand(SCAN_ALL_CMD);
+  if (cmd_args.get(0) == "scanap") {
+    if (MobileAP.isActive() && !MobileAP.isBurstEnabled()) {
+      Serial.println(F("[MobileAP] Escaneando APs en todos los canales (WIFI_AP_STA, sin desconectar clientes)."));
+      Serial.print(F("Stop with "));
+      Serial.println(STOPSCAN_CMD);
+      wifi_scan_obj.StartScan(WIFI_SCAN_AP_MOBILE, TFT_MAGENTA);
+    } else {
+      this->runCommand(SCAN_ALL_CMD);
+    }
+    return;
+  }
+
+  if (cmd_args.get(0) == "scansta") {
+    if (MobileAP.isActive() && !MobileAP.isBurstEnabled()) {
+      Serial.println(F("[MobileAP] 'scansta' requiere captura promiscua para detectar Stations."));
+      Serial.println(F("[MobileAP] Activa 'Modo Rafaga (Burst)' en la WebUI o usa 'mobileap burst on 15'."));
+    } else {
+      this->runCommand(SCAN_ALL_CMD);
+    }
     return;
   }
 
@@ -1027,9 +1058,17 @@ void CommandLine::runCommand(String input) {
       }
     }
     else if (cmd_args.get(0) == SCAN_ALL_CMD) {
-      Serial.print(F("Scanning for APs and Stations. Stop with "));
-      Serial.println(STOPSCAN_CMD);
-      wifi_scan_obj.StartScan(WIFI_SCAN_AP_STA, TFT_MAGENTA);
+      if (MobileAP.isActive() && !MobileAP.isBurstEnabled()) {
+        Serial.println(F("[MobileAP] Modo AP-Seguro: escaneando APs en todos los canales (WIFI_AP_STA) sin desconectar clientes."));
+        Serial.println(F("[MobileAP] Para capturar Stations/PMKID/PCAP completo, activa Modo Rafaga (Burst)."));
+        Serial.print(F("Stop with "));
+        Serial.println(STOPSCAN_CMD);
+        wifi_scan_obj.StartScan(WIFI_SCAN_AP_MOBILE, TFT_MAGENTA);
+      } else {
+        Serial.print(F("Scanning for APs and Stations. Stop with "));
+        Serial.println(STOPSCAN_CMD);
+        wifi_scan_obj.StartScan(WIFI_SCAN_AP_STA, TFT_MAGENTA);
+      }
     }
     #if defined(HAS_CSI_MOTION)
     else if (cmd_args.get(0) == CSI_MOTION_CMD) {
@@ -1061,7 +1100,14 @@ void CommandLine::runCommand(String input) {
       this->startScanFromCLI(WIFI_SCAN_RAW_CAPTURE, TFT_WHITE, "Raw sniff");
     // Beacon sniff
     else if (cmd_args.get(0) == SNIFF_BEACON_CMD) {
-      this->startScanFromCLI(WIFI_SCAN_AP, TFT_MAGENTA, "Beacon sniff");
+      if (MobileAP.isActive() && !MobileAP.isBurstEnabled()) {
+        Serial.println(F("[MobileAP] Modo AP-Seguro: escaneando beacons/APs en todos los canales sin desconectar clientes."));
+        Serial.print(F("Stop with "));
+        Serial.println(STOPSCAN_CMD);
+        wifi_scan_obj.StartScan(WIFI_SCAN_AP_MOBILE, TFT_MAGENTA);
+      } else {
+        this->startScanFromCLI(WIFI_SCAN_AP, TFT_MAGENTA, "Beacon sniff");
+      }
     }
     // SAE sniff
     else if (cmd_args.get(0) == SNIFF_SAE_CMD) {

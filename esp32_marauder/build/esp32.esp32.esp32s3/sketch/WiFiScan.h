@@ -183,6 +183,7 @@
 #define REMOTE_ID_SCAN_ALL 87
 #define REMOTE_ID_SCAN_TARGET 88
 #define WIFI_SCAN_CSI_MOTION 89
+#define WIFI_SCAN_AP_MOBILE 90
 
 #define WIFI_ATTACK_FUNNY_BEACON 99 
 
@@ -851,6 +852,9 @@ class WiFiScan
     void broadcastSetSSID(uint32_t current_time, const char* ESSID, uint8_t chan = 0, bool legit = false);
     void executeFindMyLive(uint32_t current_time);
     void RunAPScan(uint8_t scan_mode, uint16_t color);
+    void RunMobileAPScan(uint8_t scan_mode, uint16_t color);
+    void executeMobileAPScan(uint32_t currentTime);
+    uint8_t authModeToSecurity(wifi_auth_mode_t auth_mode);
     void RunGPSNmea();
     void RunPwnScan(uint8_t scan_mode, uint16_t color);
     void RunPineScan(uint8_t scan_mode, uint16_t color);
@@ -1201,6 +1205,8 @@ class WiFiScan
     void startLog(const char* file_name);
     void startGPX(const char* file_name);
 
+    unsigned long mobile_ap_scan_cooldown_ms = 0;
+    bool mobile_ap_scan_waiting = false;
     static WiFiEventId_t eventId;
     static String lastClientMAC;
     static String lastClientIP;

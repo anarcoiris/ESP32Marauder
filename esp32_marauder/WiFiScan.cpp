@@ -1,5 +1,6 @@
 #include "esp_random.h"
 #include "WiFiScan.h"
+#include "MobileAP.h"
 #ifdef HAS_FACES_KEYBOARD
   #include "Keyboard.h"
 #endif
@@ -2771,7 +2772,8 @@ void WiFiScan::initWiFi(uint8_t scan_mode) {
   // Set the channel
   if (scan_mode != WIFI_SCAN_OFF) {
     //Serial.println(F("Initializing WiFi settings..."));
-    this->changeChannel();
+    if (scan_mode != WIFI_SCAN_AP_MOBILE)
+      this->changeChannel();
   
     this->force_pmkid = settings_obj.loadSetting<bool>(text_table4[5]);
     this->force_probe = settings_obj.loadSetting<bool>(text_table4[6]);
@@ -2798,6 +2800,14 @@ void WiFiScan::StartScan(uint8_t scan_mode, uint16_t color) {
       return;
     }
   #endif
+  if (MobileAP.isActive() && MobileAPClass::isExclusiveWifiMode(scan_mode)) {
+    if (!MobileAP.isBurstEnabled()) {
+      Serial.println(F("[MobileAP] Modo AP-Seguro activo: este modo requiere radio Wi-Fi exclusiva y desconectaria el AP."));
+      Serial.println(F("[MobileAP] Activa 'Modo Rafaga (Burst)' en la WebUI o usa 'mobileap burst on 15' para lanzarlo con retorno automatico."));
+      return;
+    }
+    MobileAP.enterBurstNow();
+  }
   this->initWiFi(scan_mode);
   if (scan_mode == WIFI_SCAN_OFF) {
     #ifdef HAS_ACT_LED
@@ -2853,6 +2863,8 @@ void WiFiScan::StartScan(uint8_t scan_mode, uint16_t color) {
     RunRawScan(scan_mode, color);
   else if (scan_mode == WIFI_SCAN_AP_STA)
     RunAPScan(scan_mode, color);
+  else if (scan_mode == WIFI_SCAN_AP_MOBILE)
+    RunMobileAPScan(scan_mode, color);
   else if (scan_mode == WIFI_SCAN_PWN)
     RunPwnScan(scan_mode, color);
   else if (scan_mode == WIFI_SCAN_PINESCAN)
@@ -3120,6 +3132,13 @@ void WiFiScan::startWiFiAttacks(uint8_t scan_mode, uint16_t color, const char* t
 }
 
 bool WiFiScan::shutdownWiFi() {
+  if (MobileAP.isActive() && !MobileAP.isBurstActive()) {
+    WiFi.scanDelete();
+    this->mobile_ap_scan_waiting = false;
+    this->setLEDMode(MODE_OFF);
+    this->_analyzer_value = 0;
+    return true;
+  }
   if (this->wifi_initialized) {
     if (!this->wifi_connected) {
       esp_wifi_set_promiscuous(false);
@@ -3130,9 +3149,11 @@ bool WiFiScan::shutdownWiFi() {
     
       esp_wifi_set_mode(WIFI_MODE_NULL);
       esp_wifi_stop();
-      esp_wifi_restore();
-      esp_wifi_deinit();
-      esp_netif_deinit(); 
+      if (!MobileAP.isWifiManaged()) {
+        esp_wifi_restore();
+        esp_wifi_deinit();
+        esp_netif_deinit();
+      }
     }
 
     this->setLEDMode(MODE_OFF);
@@ -3196,6 +3217,7 @@ void WiFiScan::StopScan(uint8_t scan_mode) {
   (currentScanMode == WIFI_SCAN_STATION) ||
   (currentScanMode == WIFI_SCAN_SIG_STREN) ||
   (currentScanMode == WIFI_SCAN_AP_STA) ||
+  (currentScanMode == WIFI_SCAN_AP_MOBILE) ||
   (currentScanMode == WIFI_PING_SCAN) ||
   (currentScanMode == WIFI_ARP_SCAN) ||
   (currentScanMode == WIFI_PORT_SCAN_ALL) ||
@@ -4424,6 +4446,119 @@ void WiFiScan::RunAPScan(uint8_t scan_mode, uint16_t color) {
   this->changeChannel(this->set_channel);
   this->wifi_initialized = true;
   initTime = millis();
+}
+
+uint8_t WiFiScan::authModeToSecurity(wifi_auth_mode_t auth_mode) {
+  switch (auth_mode) {
+    case WIFI_AUTH_OPEN: return WIFI_SECURITY_OPEN;
+    case WIFI_AUTH_WEP: return WIFI_SECURITY_WEP;
+    case WIFI_AUTH_WPA_PSK: return WIFI_SECURITY_WPA;
+    case WIFI_AUTH_WPA2_PSK: return WIFI_SECURITY_WPA2;
+    case WIFI_AUTH_WPA_WPA2_PSK: return WIFI_SECURITY_WPA_WPA2_MIXED;
+    case WIFI_AUTH_WPA2_ENTERPRISE: return WIFI_SECURITY_WPA2_ENTERPRISE;
+    case WIFI_AUTH_WPA3_PSK:
+    case WIFI_AUTH_WPA2_WPA3_PSK: return WIFI_SECURITY_WPA3;
+    #ifdef HAS_IDF_3
+    case WIFI_AUTH_WPA3_ENTERPRISE: return WIFI_SECURITY_WPA3_ENTERPRISE;
+    case WIFI_AUTH_WAPI_PSK: return WIFI_SECURITY_WAPI;
+    #endif
+    default: return WIFI_SECURITY_UNKNOWN;
+  }
+}
+
+void WiFiScan::RunMobileAPScan(uint8_t scan_mode, uint16_t color) {
+  (void)scan_mode;
+  (void)color;
+  this->setLEDMode(MODE_SNIFF);
+  WiFi.scanDelete();
+  this->mobile_ap_scan_waiting = true;
+  this->mobile_ap_scan_cooldown_ms = millis();
+  WiFi.scanNetworks(true, true, false, 80);
+  this->wifi_initialized = true;
+  initTime = millis();
+}
+
+void WiFiScan::executeMobileAPScan(uint32_t currentTime) {
+  if (!this->mobile_ap_scan_waiting) {
+    if (currentTime - this->mobile_ap_scan_cooldown_ms >= 600) {
+      WiFi.scanNetworks(true, true, false, 80);
+      this->mobile_ap_scan_waiting = true;
+    }
+    return;
+  }
+
+  int scan_status = WiFi.scanComplete();
+  if (scan_status == WIFI_SCAN_RUNNING) {
+    return;
+  }
+
+  this->mobile_ap_scan_waiting = false;
+  this->mobile_ap_scan_cooldown_ms = currentTime;
+
+  if (scan_status >= 0) {
+    int new_count = 0;
+    for (int i = 0; i < scan_status; i++) {
+      uint8_t* bssid_raw = WiFi.BSSID(i);
+      if (!bssid_raw) continue;
+
+      char addr[18] = {0};
+      sprintf(addr, "%02X:%02X:%02X:%02X:%02X:%02X",
+              bssid_raw[0], bssid_raw[1], bssid_raw[2],
+              bssid_raw[3], bssid_raw[4], bssid_raw[5]);
+
+      String ssid = WiFi.SSID(i);
+      int8_t rssi = (int8_t)WiFi.RSSI(i);
+      uint8_t chan = (uint8_t)WiFi.channel(i);
+      wifi_auth_mode_t auth = WiFi.encryptionType(i);
+      uint8_t sec = this->authModeToSecurity(auth);
+
+      int in_list = this->checkMatchAP(addr);
+      if (in_list >= 0) {
+        AccessPoint ap = access_points->get(in_list);
+        ap.rssi = rssi;
+        ap.channel = chan;
+        ap.sec = sec;
+        ap.last_seen_ms = millis();
+        if (ap.essid == String(addr) && ssid.length() > 0) {
+          ap.essid = ssid;
+        }
+        access_points->set(in_list, ap);
+      } else if (this->checkMem(sizeof(AccessPoint) + sizeof(LinkedList<uint16_t>) + 128)) {
+        AccessPoint ap;
+        ap.essid = ssid.length() > 0 ? ssid : String(addr);
+        ap.channel = chan;
+        memcpy(ap.bssid, bssid_raw, 6);
+        ap.selected = false;
+        ap.beacon[0] = 0;
+        ap.beacon[1] = 0;
+        ap.rssi = rssi;
+        ap.stations = new LinkedList<uint16_t>();
+        ap.packets = 1;
+        ap.sec = sec;
+        ap.wps = false;
+        ap.man = "";
+        ap.has_msg_1 = false;
+        ap.has_msg_2 = false;
+        ap.has_msg_3 = false;
+        ap.has_msg_4 = false;
+        ap.last_seen_ms = millis();
+
+        if (!marauder::memoryGuardedAdd(access_points, ap)) {
+          delete ap.stations;
+        } else {
+          new_count++;
+          Serial.printf("%d Ch: %u %s ESSID: %s %s\r\n",
+                        (int)rssi, (unsigned)chan, addr,
+                        ap.essid.c_str(),
+                        this->security_int_to_string(auth).c_str());
+        }
+      }
+    }
+    Serial.printf("[MobileAP] Barrido multicanal completado: %d APs detectados (%d nuevos, total: %d)\r\n",
+                  scan_status, new_count, access_points->size());
+  }
+
+  WiFi.scanDelete();
 }
 
 void WiFiScan::RunClearStations() {
@@ -12583,6 +12718,7 @@ void WiFiScan::main(uint32_t currentTime)
   (currentScanMode == WIFI_SCAN_AP) ||
   (currentScanMode == WIFI_SCAN_STATION) ||
   (currentScanMode == WIFI_SCAN_AP_STA) ||
+  (currentScanMode == WIFI_SCAN_AP_MOBILE) ||
   (currentScanMode == WIFI_SCAN_PWN) ||
   (currentScanMode == WIFI_SCAN_PINESCAN) ||
   (currentScanMode == WIFI_SCAN_MULTISSID) ||
@@ -12600,6 +12736,9 @@ void WiFiScan::main(uint32_t currentTime)
         this->signalAnalyzerLoop(currentTime);
       #endif
     }
+  }
+  else if (currentScanMode == WIFI_SCAN_AP_MOBILE) {
+    this->executeMobileAPScan(currentTime);
   }
   else if (currentScanMode == WIFI_SCAN_SAE_COMMIT) {
     if (currentTime - initTime >= 250) {
